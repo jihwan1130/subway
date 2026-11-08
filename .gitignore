@@ -49,3 +49,8 @@ app.*.map.json
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Vercel 빌드 때 받는 Flutter SDK
+.flutter-sdk/
+.pub-cache/
+.vercel
