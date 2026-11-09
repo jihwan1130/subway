@@ -46,7 +46,12 @@ class _DestinationScreenState extends State<DestinationScreen> {
                   style: AppType.display.copyWith(color: t.ink),
                 ),
               ),
-              RefreshButton(onPressed: () => setState(() => _refreshTick++)),
+              RefreshButton(
+                onPressed: () async {
+                  setState(() => _refreshTick++);
+                  await Future<void>.delayed(const Duration(milliseconds: 600));
+                },
+              ),
             ],
           ),
           const SizedBox(height: AppTokens.s12),

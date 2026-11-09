@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 /// 서울 열린데이터광장 실시간 지하철 API 응답 한 줄.
@@ -93,7 +92,7 @@ class RealtimePosition {
   }
 }
 
-/// API 키가 없거나(.env 미설정) 서버 응답이 실패했을 때 던지는 예외.
+/// 서버 응답이 실패했을 때 던지는 예외.
 class SeoulRealtimeException implements Exception {
   const SeoulRealtimeException(this.message);
   final String message;
@@ -104,37 +103,32 @@ class SeoulRealtimeException implements Exception {
 
 /// 서울 열린데이터광장 — 지하철 실시간 도착정보 / 실시간 위치정보 API.
 ///
-/// 발급받은 키는 `.env` 파일의 SEOUL_SUBWAY_ARRIVAL_API_KEY,
-/// SEOUL_SUBWAY_POSITION_API_KEY 에 각각 넣는다.
+/// 앱이 서울 API를 직접 호출하지 않고, 같은 Vercel 프로젝트의 `/api` 서버리스
+/// 함수(`api/arrival.js`, `api/position.js`)를 거친다. 키는 그 함수들 안에서만
+/// 쓰이는 Vercel 환경변수로 존재해서 클라이언트(웹·APK·IPA)에는 전혀 들어가지
+/// 않는다. 그 서버리스 함수가 짧게 CDN 캐시도 걸어주기 때문에 여러 사용자가
+/// 같은 역·노선을 동시에 봐도 서울 API 호출은 한 번으로 묶인다.
 class SeoulRealtimeService {
   SeoulRealtimeService._();
 
-  static const String _baseUrl = 'http://swopenapi.seoul.go.kr/api/subway';
+  /// 테스트에서 네트워크 호출·타이머를 막기 위한 스위치. 평소에는 항상 true.
+  static bool enabled = true;
 
-  static String? get _arrivalKey => dotenv.isInitialized
-      ? dotenv.maybeGet('SEOUL_SUBWAY_ARRIVAL_API_KEY')
-      : null;
-  static String? get _positionKey => dotenv.isInitialized
-      ? dotenv.maybeGet('SEOUL_SUBWAY_POSITION_API_KEY')
-      : null;
+  static bool get hasArrivalKey => enabled;
+  static bool get hasPositionKey => enabled;
 
-  static bool get hasArrivalKey =>
-      _arrivalKey != null && _arrivalKey!.isNotEmpty;
-  static bool get hasPositionKey =>
-      _positionKey != null && _positionKey!.isNotEmpty;
+  static const String _proxyBaseUrl = 'https://subway-black.vercel.app/api';
 
   /// [stationName] 역의 실시간 도착정보 (최대 5건).
   static Future<List<RealtimeArrival>> fetchArrivals(
     String stationName,
   ) async {
-    final String? key = _arrivalKey;
-    if (key == null || key.isEmpty) {
-      throw const SeoulRealtimeException('실시간 도착정보 API 키가 설정되지 않았습니다.');
+    if (!enabled) {
+      throw const SeoulRealtimeException('실시간 도착정보가 꺼져 있습니다.');
     }
 
     final Uri uri = Uri.parse(
-      '$_baseUrl/$key/json/realtimeStationArrival/0/5/'
-      '${Uri.encodeComponent(stationName)}',
+      '$_proxyBaseUrl/arrival?station=${Uri.encodeQueryComponent(stationName)}',
     );
     final Map<String, dynamic> body = await _get(uri);
 
@@ -157,14 +151,12 @@ class SeoulRealtimeService {
   static Future<List<RealtimePosition>> fetchPositions(
     String apiLineName,
   ) async {
-    final String? key = _positionKey;
-    if (key == null || key.isEmpty) {
-      throw const SeoulRealtimeException('실시간 위치정보 API 키가 설정되지 않았습니다.');
+    if (!enabled) {
+      throw const SeoulRealtimeException('실시간 위치정보가 꺼져 있습니다.');
     }
 
     final Uri uri = Uri.parse(
-      '$_baseUrl/$key/json/realtimePosition/0/100/'
-      '${Uri.encodeComponent(apiLineName)}',
+      '$_proxyBaseUrl/position?line=${Uri.encodeQueryComponent(apiLineName)}',
     );
     final Map<String, dynamic> body = await _get(uri);
 

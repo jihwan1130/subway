@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subway/data/demo_trip.dart';
+import 'package:subway/data/seoul_realtime_service.dart';
 import 'package:subway/data/seoul_subway.dart';
 import 'package:subway/design/tokens.dart';
 import 'package:subway/main.dart';
 
 /// 프로토타입 흐름이 끊기지 않는지, 두 모드 모두 레이아웃 오류 없이 그려지는지 확인한다.
 void main() {
+  // 위젯 테스트에서는 실제 네트워크 호출·타이머를 켜지 않는다.
+  SeoulRealtimeService.enabled = false;
+
   Future<void> walkFlow(WidgetTester tester) async {
     await tester.pumpWidget(const DochakApp());
     await tester.pump();

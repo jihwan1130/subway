@@ -36,7 +36,7 @@ class _LiveTrainPickerCardState extends State<LiveTrainPickerCard> {
     super.initState();
     if (!SeoulRealtimeService.hasPositionKey) return;
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _load());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _load());
   }
 
   @override
@@ -210,7 +210,7 @@ class LiveTrainSyncState extends State<LiveTrainSync> {
   void initState() {
     super.initState();
     if (!SeoulRealtimeService.hasPositionKey) return;
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => refreshNow());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => refreshNow());
     refreshNow();
   }
 

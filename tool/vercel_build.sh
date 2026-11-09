@@ -25,17 +25,6 @@ git config --global --add safe.directory "$FLUTTER_DIR" || true
 flutter --version
 flutter config --enable-web
 flutter pub get
-
-# .env 는 git에 올리지 않으므로 빌드 서버에는 없다. pubspec.yaml 이 asset으로
-# 등록해 둔 파일이라 없으면 빌드가 실패하니, 없으면 Vercel 프로젝트 환경변수로
-# 채우거나(권장) 빈 파일로 대체해 빌드만 통과시킨다.
-if [ ! -f .env ]; then
-  {
-    echo "SEOUL_SUBWAY_ARRIVAL_API_KEY=${SEOUL_SUBWAY_ARRIVAL_API_KEY:-}"
-    echo "SEOUL_SUBWAY_POSITION_API_KEY=${SEOUL_SUBWAY_POSITION_API_KEY:-}"
-  } > .env
-fi
-
 flutter build web --release --no-tree-shake-icons
 
 echo "✔ build/web 생성 완료"

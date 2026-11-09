@@ -24,9 +24,12 @@ class _LineMapScreenState extends State<LineMapScreen> {
   final GlobalKey<LiveTrainSyncState> _syncKey = GlobalKey<LiveTrainSyncState>();
   int _refreshTick = 0;
 
-  void _refresh() {
+  Future<void> _refresh() async {
     setState(() => _refreshTick++);
-    _syncKey.currentState?.refreshNow();
+    await Future.wait<void>(<Future<void>>[
+      _syncKey.currentState?.refreshNow() ?? Future<void>.value(),
+      Future<void>.delayed(const Duration(milliseconds: 500)),
+    ]);
   }
 
   @override

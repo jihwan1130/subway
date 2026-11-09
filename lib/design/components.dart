@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
@@ -316,27 +318,102 @@ class SectionLabel extends StatelessWidget {
 }
 
 /// 열차 정보·시간을 즉시 다시 받아오는 새로고침 버튼.
-class RefreshButton extends StatelessWidget {
+class RefreshButton extends StatefulWidget {
   const RefreshButton({super.key, required this.onPressed, this.color, this.size = 20});
 
-  final VoidCallback onPressed;
+  /// 새로고침 동작. 끝날 때까지(혹은 최소 회전 시간 동안) 아이콘이 돈다.
+  final Future<void> Function() onPressed;
   final Color? color;
   final double size;
 
   @override
+  State<RefreshButton> createState() => _RefreshButtonState();
+}
+
+class _RefreshButtonState extends State<RefreshButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+  bool _busy = false;
+  DateTime _lastRefreshedAt = DateTime.now();
+  bool _justRefreshed = false;
+  Timer? _justRefreshedTimer;
+
+  Future<void> _handleTap() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    _controller.repeat();
+    try {
+      await widget.onPressed();
+    } finally {
+      if (mounted) {
+        await _controller.animateTo(1, curve: Curves.easeOut);
+        _controller
+          ..stop()
+          ..value = 0;
+        setState(() {
+          _busy = false;
+          _lastRefreshedAt = DateTime.now();
+          _justRefreshed = true;
+        });
+        _justRefreshedTimer?.cancel();
+        _justRefreshedTimer = Timer(const Duration(seconds: 2), () {
+          if (mounted) setState(() => _justRefreshed = false);
+        });
+      }
+    }
+  }
+
+  String get _statusLabel {
+    if (_justRefreshed) return '새로고침 됨';
+    final DateTime t = _lastRefreshedAt;
+    final String ampm = t.hour < 12 ? '오전' : '오후';
+    final int h12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    return '$ampm ${h12.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')} 기준';
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _justRefreshedTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    return Semantics(
-      button: true,
-      label: '새로고침',
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(AppTokens.rField),
-        child: Padding(
-          padding: const EdgeInsets.all(AppTokens.s8),
-          child: Icon(Icons.refresh, size: size, color: color ?? t.inkSub),
+    final Color labelColor = (widget.color ?? t.inkSub).withValues(alpha: 0.7);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Text(
+          _statusLabel,
+          style: AppType.caption.copyWith(color: labelColor, fontSize: 11),
         ),
-      ),
+        Semantics(
+          button: true,
+          label: '새로고침',
+          child: InkWell(
+            onTap: _busy ? null : _handleTap,
+            borderRadius: BorderRadius.circular(AppTokens.rField),
+            child: Padding(
+              padding: const EdgeInsets.all(AppTokens.s8),
+              child: RotationTransition(
+                turns: _controller,
+                child: Icon(
+                  Icons.refresh,
+                  size: widget.size,
+                  color: widget.color ?? t.inkSub,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

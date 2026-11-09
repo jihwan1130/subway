@@ -25,7 +25,7 @@ class _LiveArrivalCardState extends State<LiveArrivalCard> {
     super.initState();
     if (!SeoulRealtimeService.hasArrivalKey) return;
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _load());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _load());
   }
 
   @override
@@ -148,7 +148,7 @@ class _LivePositionCardState extends State<LivePositionCard> {
     super.initState();
     if (!SeoulRealtimeService.hasPositionKey) return;
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 20), (_) => _load());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _load());
   }
 
   @override
