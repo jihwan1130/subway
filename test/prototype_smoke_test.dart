@@ -9,11 +9,10 @@ import 'package:subway/main.dart';
 void main() {
   Future<void> walkFlow(WidgetTester tester) async {
     await tester.pumpWidget(const DochakApp());
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    // 시작 화면
+    // 시작 화면 (로딩이 끝나면 자동으로 열차 확인으로 넘어간다)
     expect(find.text('도착했어'), findsOneWidget);
-    await tester.tap(find.text('메인 화면 보기'));
     await tester.pumpAndSettle();
 
     // 열차 확인
@@ -65,10 +64,9 @@ void main() {
 
     await tester.pumpWidget(const DochakApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('와이어'));
-    await tester.pumpAndSettle();
+    expect(find.text('지금 어떤 열차에\n타고 있나요?'), findsOneWidget);
 
-    await tester.tap(find.text('메인 화면 보기'));
+    await tester.tap(find.text('와이어'));
     await tester.pumpAndSettle();
     expect(find.text('지금 어떤 열차에\n타고 있나요?'), findsOneWidget);
   });
@@ -80,20 +78,18 @@ void main() {
 
     await tester.pumpWidget(const DochakApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('메인 화면 보기'));
-    await tester.pumpAndSettle();
 
     // 노선 선택 시트 열기
-    await tester.tap(find.text('2호선'));
+    await tester.tap(find.text('2호선 (본선·순환)'));
     await tester.pumpAndSettle();
     expect(find.text('이용 노선'), findsWidgets);
 
-    await tester.tap(find.text('1호선').last);
+    await tester.tap(find.text('1호선 (인천 방면)').last);
     await tester.pumpAndSettle();
 
     // 열차 확인 화면이 1호선으로 바뀌고 색조가 파랑 계열이 된다
-    expect(find.text('1호선'), findsOneWidget);
-    final BuildContext context = tester.element(find.text('1호선'));
+    expect(find.text('1호선 (인천 방면)'), findsOneWidget);
+    final BuildContext context = tester.element(find.text('1호선 (인천 방면)'));
     final AppTokens tokens = AppTokens.of(context);
     final HSLColor brand = HSLColor.fromColor(tokens.brand);
     expect(brand.hue, closeTo(HSLColor.fromColor(SeoulSubway.line1.color).hue, 1));
@@ -106,7 +102,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const DochakApp());
-    await tester.pumpAndSettle();
+    await tester.pump();
     await tester.tap(find.text('스타일 가이드 보기'));
     await tester.pumpAndSettle();
     expect(find.text('스타일 가이드'), findsOneWidget);

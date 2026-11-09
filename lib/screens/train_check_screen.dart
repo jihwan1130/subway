@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/app_shell.dart';
 import '../data/demo_trip.dart';
 import '../design/components.dart';
+import '../design/live_panels.dart';
 import '../design/tokens.dart';
 import 'pickers.dart';
 import 'routes.dart';
@@ -19,10 +20,28 @@ class TrainCheckScreen extends StatefulWidget {
 class _TrainCheckScreenState extends State<TrainCheckScreen> {
   int _boardingMode = 0; // 0: 방금 탔어요, 1: 이미 이동 중이에요
 
+  Future<void> _pickBoardingTime(BuildContext context, TripState trip) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: trip.boardingTime,
+      helpText: '탑승 시각 선택',
+    );
+    if (picked != null) trip.setBoardingTime(picked);
+  }
+
+  String _nowClockLabel() {
+    final DateTime now = DateTime.now();
+    final String ampm = now.hour < 12 ? '오전' : '오후';
+    final int h12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
+    return '$ampm ${h12.toString().padLeft(2, '0')}:'
+        '${now.minute.toString().padLeft(2, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = AppTokens.of(context);
     final TripState trip = TripScope.of(context);
+    final bool isOngoing = _boardingMode == 1;
 
     return AppScaffold(
       body: Column(
@@ -64,14 +83,12 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
               children: <Widget>[
                 LineBadge(number: trip.line.badge, size: 32),
                 const SizedBox(width: AppTokens.s12),
-                Text(
-                  trip.line.name,
-                  style: AppType.stationMd.copyWith(color: t.ink),
-                ),
-                const Spacer(),
-                Text(
-                  '서울 지하철',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
+                Expanded(
+                  child: Text(
+                    trip.line.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.stationMd.copyWith(color: t.ink),
+                  ),
                 ),
                 const SizedBox(width: AppTokens.s8),
                 Icon(Icons.expand_more, size: 20, color: t.inkMuted),
@@ -87,7 +104,7 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const SectionLabel(text: '탑승한 역'),
+                    SectionLabel(text: isOngoing ? '현재 역' : '탑승한 역'),
                     FauxField(
                       text: trip.boardingName,
                       trailingIcon: Icons.expand_more,
@@ -101,11 +118,13 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const SectionLabel(text: '탑승 시각'),
+                    SectionLabel(text: isOngoing ? '현재 시각' : '탑승 시각'),
                     FauxField(
-                      text: trip.boardingClockLabel,
+                      text: isOngoing ? _nowClockLabel() : trip.boardingClockLabel,
                       trailingIcon: Icons.schedule,
-                      onTap: () {},
+                      onTap: isOngoing
+                          ? null
+                          : () => _pickBoardingTime(context, trip),
                     ),
                   ],
                 ),
@@ -140,6 +159,8 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
           const DemoNote(
             text: '예시 열차 정보입니다. 실제 앱에서는 열차 매칭이 어긋날 수 있어 사용자가 직접 수정할 수 있어야 합니다.',
           ),
+          const SizedBox(height: AppTokens.s16),
+          LiveArrivalCard(stationName: trip.boardingName),
         ],
       ),
       bottom: PrimaryButton(

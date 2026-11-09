@@ -15,10 +15,15 @@ class SubwayLine {
     this.isLoop = false,
     this.inboundLabel,
     this.outboundLabel,
-  });
+    String? apiLineName,
+  }) : apiLineName = apiLineName ?? name;
 
   final String id;
   final String name;
+
+  /// 서울 열린데이터광장 실시간 API가 쓰는 공식 노선명 (예: '2호선').
+  /// [name] 에 방면·지선 표기가 붙어 있어도 API 호출에는 이 값을 쓴다.
+  final String apiLineName;
 
   /// 원형 배지에 들어가는 숫자
   final String badge;
@@ -44,9 +49,10 @@ class SeoulSubway {
 
   static const SubwayLine line1 = SubwayLine(
     id: '1',
-    name: '1호선',
+    name: '1호선 (인천 방면)',
     badge: '1',
     color: Color(0xFF0052A4),
+    apiLineName: '1호선',
     stations: <String>[
       '연천', '전곡', '청산', '소요산', '동두천', '보산', '동두천중앙', '지행',
       '덕정', '덕계', '양주', '녹양', '가능', '의정부', '회룡', '망월사',
@@ -59,11 +65,30 @@ class SeoulSubway {
     ],
   );
 
+  /// 1호선 경부선 계통 — 구로에서 경인선과 갈라져 수원·천안을 지나 신창까지 간다.
+  static const SubwayLine line1GyeongbuBranch = SubwayLine(
+    id: '1-gyeongbu',
+    name: '1호선 (천안·신창 방면)',
+    badge: '1',
+    color: Color(0xFF0052A4),
+    apiLineName: '1호선',
+    stations: <String>[
+      '청량리', '제기동', '신설동', '동묘앞', '동대문', '종로5가', '종로3가',
+      '종각', '시청', '서울역', '남영', '용산', '노량진', '대방', '신길',
+      '영등포', '신도림', '구로', '가산디지털단지', '금천구청', '석수', '관악',
+      '안양', '명학', '금정', '군포', '당정', '의왕', '성균관대', '화서',
+      '수원', '세류', '병점', '세마', '오산대', '오산', '진위', '송탄',
+      '서정리', '지제', '평택', '성환', '직산', '두정', '천안', '봉명',
+      '쌍용', '아산', '배방', '온양온천', '신창(순천향대)',
+    ],
+  );
+
   static const SubwayLine line2 = SubwayLine(
     id: '2',
-    name: '2호선',
+    name: '2호선 (본선·순환)',
     badge: '2',
     color: Color(0xFF00A84D),
+    apiLineName: '2호선',
     isLoop: true,
     inboundLabel: '내선',
     outboundLabel: '외선',
@@ -75,6 +100,26 @@ class SeoulSubway {
       '신대방', '구로디지털단지', '대림', '신도림', '문래', '영등포구청', '당산',
       '합정', '홍대입구', '신촌', '이대', '아현', '충정로',
     ],
+  );
+
+  /// 2호선 성수지선 — 성수 ~ 신설동.
+  static const SubwayLine line2SeongsuBranch = SubwayLine(
+    id: '2-seongsu',
+    name: '2호선 성수지선',
+    badge: '2',
+    color: Color(0xFF00A84D),
+    apiLineName: '2호선',
+    stations: <String>['성수', '용답', '신답', '용두', '신설동'],
+  );
+
+  /// 2호선 신정지선 — 신도림 ~ 까치산.
+  static const SubwayLine line2SinjeongBranch = SubwayLine(
+    id: '2-sinjeong',
+    name: '2호선 신정지선',
+    badge: '2',
+    color: Color(0xFF00A84D),
+    apiLineName: '2호선',
+    stations: <String>['신도림', '도림천', '양천구청', '신정네거리', '까치산'],
   );
 
   static const SubwayLine line3 = SubwayLine(
@@ -184,8 +229,81 @@ class SeoulSubway {
     ],
   );
 
+  /// 수인분당선 — 청량리 ~ 인천.
+  static const SubwayLine suinBundang = SubwayLine(
+    id: 'su-bundang',
+    name: '수인분당선',
+    badge: '수인',
+    color: Color(0xFFF5A200),
+    stations: <String>[
+      '청량리', '왕십리', '서울숲', '압구정로데오', '강남구청', '선정릉', '선릉',
+      '한티', '도곡', '구룡', '개포동', '대모산입구', '수서', '복정', '가천대',
+      '태평', '모란', '야탑', '이매', '서현', '수내', '정자', '미금', '오리',
+      '죽전', '보정', '구성', '신갈', '기흥', '상갈', '청명', '영통', '망포',
+      '매탄권선', '수원', '고색', '오목천', '어천', '야목', '사리', '한대앞',
+      '중앙', '고잔', '초지', '안산', '신길온천', '정왕', '오이도', '달월',
+      '월곡', '인천논현', '호구포', '남동인더스파크', '원인재', '연수', '송도',
+      '인하대', '숭의', '신포', '인천',
+    ],
+  );
+
+  /// 경의중앙선 — 문산 ~ 지평.
+  static const SubwayLine gyeonguiJungang = SubwayLine(
+    id: 'gyeongui-jungang',
+    name: '경의중앙선',
+    badge: '경의',
+    color: Color(0xFF77C4A3),
+    stations: <String>[
+      '문산', '파주', '월롱', '금촌', '금릉', '운정', '야당', '탄현', '일산',
+      '풍산', '백마', '곡산', '대곡', '디지털미디어시티', '홍대입구', '공덕',
+      '서울역', '용산', '이촌', '서빙고', '한남', '옥수', '응봉', '왕십리',
+      '청량리', '회기', '중랑', '상봉', '망우', '양정', '덕소', '도농',
+      '양수', '신원', '국수', '아신', '오빈', '양평', '용문', '지평',
+    ],
+  );
+
+  /// 경춘선 — 상봉 ~ 춘천.
+  static const SubwayLine gyeongchun = SubwayLine(
+    id: 'gyeongchun',
+    name: '경춘선',
+    badge: '경춘',
+    color: Color(0xFF178C72),
+    stations: <String>[
+      '상봉', '평내호평', '마석', '대성리', '청평', '상천', '가평', '굴봉산',
+      '백양리', '강촌', '김유정', '남춘천', '춘천',
+    ],
+  );
+
+  /// 공항철도 (AREX) — 서울역 ~ 인천공항2터미널.
+  static const SubwayLine arex = SubwayLine(
+    id: 'arex',
+    name: '공항철도',
+    badge: '공항',
+    color: Color(0xFF0090D2),
+    stations: <String>[
+      '서울역', '공덕', '홍대입구', '디지털미디어시티', '마곡나루', '김포공항',
+      '계양', '검암', '운서', '공항화물청사', '인천공항1터미널',
+      '인천공항2터미널',
+    ],
+  );
+
+  /// 신분당선 — 강남 ~ 광교.
+  static const SubwayLine sinbundang = SubwayLine(
+    id: 'sinbundang',
+    name: '신분당선',
+    badge: '신분',
+    color: Color(0xFFD4003B),
+    stations: <String>[
+      '강남', '양재', '양재시민의숲', '청계산입구', '판교', '정자', '미금',
+      '동천', '수지구청', '성복', '상현', '광교중앙', '광교',
+    ],
+  );
+
   static const List<SubwayLine> all = <SubwayLine>[
-    line1, line2, line3, line4, line5, line6, line7, line8, line9,
+    line1, line1GyeongbuBranch,
+    line2, line2SeongsuBranch, line2SinjeongBranch,
+    line3, line4, line5, line6, line7, line8, line9,
+    suinBundang, gyeonguiJungang, gyeongchun, arex, sinbundang,
   ];
 
   static SubwayLine byId(String id) =>

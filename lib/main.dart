@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'app/app_shell.dart';
 import 'data/demo_trip.dart';
@@ -13,7 +14,15 @@ import 'screens/splash_screen.dart';
 import 'screens/style_guide_screen.dart';
 import 'screens/train_check_screen.dart';
 
-void main() => runApp(const DochakApp());
+Future<void> main() async {
+  // .env 가 없어도(키 미설정 상태) 앱은 데모 데이터로 정상 동작해야 한다.
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    dotenv.testLoad(fileInput: '');
+  }
+  runApp(const DochakApp());
+}
 
 /// '도착했어' 하차 알림 앱 — 모바일 UI 시안 / 클릭 가능한 프로토타입.
 ///

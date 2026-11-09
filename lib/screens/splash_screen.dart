@@ -6,9 +6,44 @@ import '../design/tokens.dart';
 import 'routes.dart';
 
 /// 화면 1 — 시작 화면.
-/// 로고와 서비스 한 줄 소개를 보여주고 열차 확인으로 넘어간다.
-class SplashScreen extends StatelessWidget {
+/// 로고와 서비스 한 줄 소개를 보여주며, 로딩이 끝나면 열차 확인으로 자동 전환한다.
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  static const Duration _loadDuration = Duration(milliseconds: 1600);
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _loadDuration,
+  )..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addStatusListener((AnimationStatus status) {
+      if (status == AnimationStatus.completed) _goToTrainCheck();
+    });
+  }
+
+  void _goToTrainCheck() {
+    if (!mounted) return;
+    final ModalRoute<void>? route = ModalRoute.of(context);
+    // 스타일 가이드 등으로 다른 화면을 보고 있으면 자동 전환하지 않는다.
+    if (route != null && !route.isCurrent) return;
+    Navigator.of(context).pushReplacementNamed(AppRoutes.trainCheck);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,11 +116,16 @@ class SplashScreen extends StatelessWidget {
               width: 180,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppTokens.rChip),
-                child: LinearProgressIndicator(
-                  value: 0.62,
-                  minHeight: 8,
-                  backgroundColor: t.brandSoft,
-                  valueColor: AlwaysStoppedAnimation<Color>(t.brand),
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (BuildContext context, Widget? _) {
+                    return LinearProgressIndicator(
+                      value: _controller.value,
+                      minHeight: 8,
+                      backgroundColor: t.brandSoft,
+                      valueColor: AlwaysStoppedAnimation<Color>(t.brand),
+                    );
+                  },
                 ),
               ),
             ),
@@ -116,10 +156,6 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-      bottom: PrimaryButton(
-        label: '메인 화면 보기',
-        onPressed: () => Navigator.of(context).pushNamed(AppRoutes.trainCheck),
       ),
     );
   }

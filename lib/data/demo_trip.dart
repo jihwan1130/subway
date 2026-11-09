@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
 
 import 'seoul_subway.dart';
 
@@ -43,10 +44,11 @@ class TripState extends ChangeNotifier {
   bool _notificationAllowed = false;
   bool _showOneMinuteBanner = false;
 
-  /// 예시 탑승 시각
-  static const int _boardHour = 18;
-  static const int _boardMinute = 32;
+  /// 탑승 시각. 사용자가 고르지 않으면 현재 시각을 그대로 쓴다.
+  TimeOfDay _boardingTime = TimeOfDay.now();
   static const int _minutesPerStop = 2;
+
+  TimeOfDay get boardingTime => _boardingTime;
 
   SubwayLine get line => _line;
   bool get forward => _forward;
@@ -105,7 +107,8 @@ class TripState extends ChangeNotifier {
 
   /// 예시 도착 시각 (탑승 시각 + 정거장 × 2분)
   String etaAtStep(int step) {
-    final int total = _boardHour * 60 + _boardMinute + step * _minutesPerStop;
+    final int total =
+        _boardingTime.hour * 60 + _boardingTime.minute + step * _minutesPerStop;
     final int h = (total ~/ 60) % 24;
     final int m = total % 60;
     return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
@@ -115,11 +118,11 @@ class TripState extends ChangeNotifier {
 
   /// 탑승 시각을 '오후 06:32' 형태로
   String get boardingClockLabel {
-    const int h = _boardHour;
+    final int h = _boardingTime.hour;
     final String ampm = h < 12 ? '오전' : '오후';
     final int h12 = h % 12 == 0 ? 12 : h % 12;
     return '$ampm ${h12.toString().padLeft(2, '0')}:'
-        '${_boardMinute.toString().padLeft(2, '0')}';
+        '${_boardingTime.minute.toString().padLeft(2, '0')}';
   }
   String get destinationEta => etaAtStep(_destOffset);
 
@@ -202,6 +205,12 @@ class TripState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setBoardingTime(TimeOfDay time) {
+    if (time == _boardingTime) return;
+    _boardingTime = time;
+    notifyListeners();
+  }
+
   void setForward(bool value) {
     if (value == _forward) return;
     _forward = value;
@@ -280,6 +289,7 @@ class TripState extends ChangeNotifier {
     _forward = true;
     _destOffset = 4;
     _progress = 2;
+    _boardingTime = TimeOfDay.now();
     _alertOneStopBefore = true;
     _alertOneMinuteBefore = true;
     _notificationAllowed = false;

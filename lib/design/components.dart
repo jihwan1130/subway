@@ -226,7 +226,8 @@ class LineBadge extends StatelessWidget {
         number,
         style: AppType.chip.copyWith(
           color: t.onBrand,
-          fontSize: size * 0.5,
+          fontSize: size * (number.length <= 1 ? 0.5 : 0.32),
+          height: 1,
         ),
       ),
     );

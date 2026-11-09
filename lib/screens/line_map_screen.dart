@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/app_shell.dart';
 import '../data/demo_trip.dart';
 import '../design/components.dart';
+import '../design/live_panels.dart';
 import '../design/route_timeline.dart';
 import '../design/tokens.dart';
 import 'routes.dart';
@@ -169,6 +170,10 @@ class LineMapScreen extends StatelessWidget {
           const DemoNote(
             text: '데모 이동입니다. 휴대폰 위치가 곧 열차의 실시간 위치는 아니며, 실제 앱에서는 별도 검증이 필요합니다.',
           ),
+          const SizedBox(height: AppTokens.s16),
+          LivePositionCard(apiLineName: trip.line.apiLineName),
+          const SizedBox(height: AppTokens.s12),
+          LiveArrivalCard(stationName: trip.currentName),
         ],
       ),
       bottom: withBanner
