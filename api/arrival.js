@@ -20,6 +20,17 @@ module.exports = async (req, res) => {
     `http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimeStationArrival/0/5/` +
     encodeURIComponent(station);
 
+  if (req.query.debug === '1') {
+    res.status(200).json({
+      stationRaw: station,
+      stationCharCodes: Array.from(station).map((c) => c.codePointAt(0)),
+      keyLength: key.length,
+      keyPrefix: key.slice(0, 4),
+      url,
+    });
+    return;
+  }
+
   try {
     const upstream = await fetch(url, { signal: AbortSignal.timeout(8000) });
     const body = await upstream.text();
