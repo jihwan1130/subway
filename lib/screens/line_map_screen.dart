@@ -4,6 +4,7 @@ import '../app/app_shell.dart';
 import '../data/demo_trip.dart';
 import '../design/components.dart';
 import '../design/live_panels.dart';
+import '../design/live_train_picker.dart';
 import '../design/route_timeline.dart';
 import '../design/tokens.dart';
 import 'routes.dart';
@@ -25,6 +26,7 @@ class LineMapScreen extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          LiveTrainSync(trip: trip),
           // 요약 카드
           Container(
             padding: const EdgeInsets.all(AppTokens.s20),
@@ -106,8 +108,14 @@ class LineMapScreen extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  '예시 데이터 · ${trip.line.name} 열차 A',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
+                  trip.isTrackingLiveTrain
+                      ? '실시간 추적 중 · 열차 ${trip.trackedTrainNo}'
+                      : '예시 데이터 · ${trip.line.name} 열차 A',
+                  style: AppType.caption.copyWith(
+                    color: trip.isTrackingLiveTrain ? t.brandStrong : t.inkMuted,
+                    fontWeight:
+                        trip.isTrackingLiveTrain ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
               InkWell(

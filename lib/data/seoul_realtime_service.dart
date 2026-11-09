@@ -31,9 +31,18 @@ class RealtimeArrival {
   /// 열차 종착역
   final String destinationName;
 
-  /// 예: '전역 도착', '2분 30초 후 도착'
+  /// 원본 API 문구. 예: '전역 도착', '2분 30초 후', '[2]번째 전역 (선바위)'
   final String message;
   final int secondsLeft;
+
+  static final RegExp _nthStationPattern = RegExp(r'^\[(\d+)\]번째 전역');
+
+  /// 화면에 보여줄 짧은 문구. '[2]번째 전역 (선바위)' → '2전역'
+  String get displayMessage {
+    final RegExpMatch? m = _nthStationPattern.firstMatch(message);
+    if (m == null) return message;
+    return '${m.group(1)}전역';
+  }
 }
 
 /// 실시간 열차 위치 한 대.
@@ -41,23 +50,32 @@ class RealtimePosition {
   const RealtimePosition({
     required this.trainNo,
     required this.currentStationName,
+    required this.terminalStationName,
     required this.isUpDirection,
     required this.statusLabel,
+    required this.isDeparted,
   });
 
   factory RealtimePosition.fromJson(Map<String, dynamic> json) {
+    final String statusCode = '${json['trainSttus']}';
     return RealtimePosition(
       trainNo: json['trainNo'] as String? ?? '',
       currentStationName: json['statnNm'] as String? ?? '',
+      // statnTnm 은 '광운대', '인천' 처럼 이 열차가 최종적으로 향하는 종착역 이름이다.
+      terminalStationName: json['statnTnm'] as String? ?? '',
       isUpDirection: '${json['updnLine']}' == '0',
-      statusLabel: _statusLabel('${json['trainSttus']}'),
+      statusLabel: _statusLabel(statusCode),
+      // 2(출발)·3(전역 출발) 이면 statnNm 역을 이미 떠나 다음 역으로 가는 중이다.
+      isDeparted: statusCode == '2' || statusCode == '3',
     );
   }
 
   final String trainNo;
   final String currentStationName;
+  final String terminalStationName;
   final bool isUpDirection;
   final String statusLabel;
+  final bool isDeparted;
 
   static String _statusLabel(String code) {
     switch (code) {

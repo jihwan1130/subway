@@ -109,7 +109,7 @@ class _LiveArrivalCardState extends State<LiveArrivalCard> {
                             ),
                           ),
                           Text(
-                            a.message,
+                            a.displayMessage,
                             style: AppType.bodyStrong.copyWith(
                               color: t.brandStrong,
                               fontSize: 14,

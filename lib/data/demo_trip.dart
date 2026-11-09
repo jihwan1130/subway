@@ -44,6 +44,12 @@ class TripState extends ChangeNotifier {
   bool _notificationAllowed = false;
   bool _showOneMinuteBanner = false;
 
+  /// 실시간 위치 API로 특정 열차를 골라 추적 중이면 그 열차 번호가 들어간다.
+  /// null 이면 데모(가짜) 이동 상태라는 뜻이다.
+  String? _trackedTrainNo;
+  String? get trackedTrainNo => _trackedTrainNo;
+  bool get isTrackingLiveTrain => _trackedTrainNo != null;
+
   /// 탑승 시각. 사용자가 고르지 않으면 현재 시각을 그대로 쓴다.
   TimeOfDay _boardingTime = TimeOfDay.now();
   static const int _minutesPerStop = 2;
@@ -191,6 +197,7 @@ class TripState extends ChangeNotifier {
     _progress = 0;
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
+    _trackedTrainNo = null;
     notifyListeners();
   }
 
@@ -202,6 +209,7 @@ class TripState extends ChangeNotifier {
     _progress = 0;
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
+    _trackedTrainNo = null;
     notifyListeners();
   }
 
@@ -217,6 +225,46 @@ class TripState extends ChangeNotifier {
     _progress = 0;
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
+    _trackedTrainNo = null;
+    notifyListeners();
+  }
+
+  /// 실시간 위치 API에서 고른 실제 열차를 기준으로 탑승역·방향을 맞추고
+  /// 그 열차 번호로 추적을 시작한다. [currentIndex] 는 그 열차가 지금
+  /// 있는 역의 노선상 인덱스, [movingForward] 는 역 번호가 커지는 방향으로
+  /// 가고 있는지 여부다.
+  void startTrackingTrain({
+    required String trainNo,
+    required int currentIndex,
+    required bool movingForward,
+  }) {
+    _trackedTrainNo = trainNo;
+    _boardingIndex = currentIndex;
+    _forward = movingForward;
+    _progress = 0;
+    _destOffset = maxStep >= 4 ? 4 : maxStep;
+    _showOneMinuteBanner = false;
+    notifyListeners();
+  }
+
+  /// 추적 중인 열차의 실시간 위치를 반영해 진행 상태를 갱신한다.
+  void updateTrackedPosition(int currentIndex) {
+    if (_trackedTrainNo == null) return;
+    final int n = _line.stations.length;
+    int steps;
+    if (_line.isLoop) {
+      final int diff = currentIndex - _boardingIndex;
+      steps = _forward ? ((diff % n) + n) % n : ((-diff % n) + n) % n;
+    } else {
+      steps = _forward ? currentIndex - _boardingIndex : _boardingIndex - currentIndex;
+    }
+    _progress = steps.clamp(0, maxStep);
+    notifyListeners();
+  }
+
+  void stopTrackingTrain() {
+    if (_trackedTrainNo == null) return;
+    _trackedTrainNo = null;
     notifyListeners();
   }
 
@@ -290,6 +338,7 @@ class TripState extends ChangeNotifier {
     _destOffset = 4;
     _progress = 2;
     _boardingTime = TimeOfDay.now();
+    _trackedTrainNo = null;
     _alertOneStopBefore = true;
     _alertOneMinuteBefore = true;
     _notificationAllowed = false;

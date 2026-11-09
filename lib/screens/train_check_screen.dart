@@ -4,6 +4,7 @@ import '../app/app_shell.dart';
 import '../data/demo_trip.dart';
 import '../design/components.dart';
 import '../design/live_panels.dart';
+import '../design/live_train_picker.dart';
 import '../design/tokens.dart';
 import 'pickers.dart';
 import 'routes.dart';
@@ -160,6 +161,12 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
             text: '예시 열차 정보입니다. 실제 앱에서는 열차 매칭이 어긋날 수 있어 사용자가 직접 수정할 수 있어야 합니다.',
           ),
           const SizedBox(height: AppTokens.s16),
+          LiveTrainPickerCard(
+            line: trip.line,
+            boardingStationName: trip.boardingName,
+            trip: trip,
+          ),
+          const SizedBox(height: AppTokens.s12),
           LiveArrivalCard(stationName: trip.boardingName),
         ],
       ),
