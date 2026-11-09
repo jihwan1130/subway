@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/app_shell.dart';
 import '../data/demo_trip.dart';
 import '../design/components.dart';
+import '../design/live_panels.dart';
 import '../design/tokens.dart';
 import 'routes.dart';
 
@@ -18,6 +19,7 @@ class DestinationScreen extends StatefulWidget {
 class _DestinationScreenState extends State<DestinationScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  int _refreshTick = 0;
 
   @override
   void dispose() {
@@ -35,7 +37,18 @@ class _DestinationScreenState extends State<DestinationScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('내릴까요?', style: AppType.display.copyWith(color: t.ink)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  '어느 역에서 내릴까요?',
+                  style: AppType.display.copyWith(color: t.ink),
+                ),
+              ),
+              RefreshButton(onPressed: () => setState(() => _refreshTick++)),
+            ],
+          ),
           const SizedBox(height: AppTokens.s12),
           Row(
             children: <Widget>[
@@ -126,6 +139,11 @@ class _DestinationScreenState extends State<DestinationScreen> {
           const SizedBox(height: AppTokens.s20),
           const DemoNote(
             text: '알림 시점은 예시 설정입니다. 실제 동작은 열차 데이터 갱신 주기에 따라 달라질 수 있습니다.',
+          ),
+          const SizedBox(height: AppTokens.s16),
+          LiveArrivalCard(
+            key: ValueKey('dest-arrival-${trip.destinationName}-$_refreshTick'),
+            stationName: trip.destinationName,
           ),
         ],
       ),

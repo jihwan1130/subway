@@ -11,10 +11,23 @@ import 'routes.dart';
 
 /// 화면 5 — 노선도(메인).
 /// [withBanner] 가 true 면 화면 7 — 도착 1분 전 배너 상태가 된다.
-class LineMapScreen extends StatelessWidget {
+class LineMapScreen extends StatefulWidget {
   const LineMapScreen({super.key, this.withBanner = false});
 
   final bool withBanner;
+
+  @override
+  State<LineMapScreen> createState() => _LineMapScreenState();
+}
+
+class _LineMapScreenState extends State<LineMapScreen> {
+  final GlobalKey<LiveTrainSyncState> _syncKey = GlobalKey<LiveTrainSyncState>();
+  int _refreshTick = 0;
+
+  void _refresh() {
+    setState(() => _refreshTick++);
+    _syncKey.currentState?.refreshNow();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +35,11 @@ class LineMapScreen extends StatelessWidget {
     final TripState trip = TripScope.of(context);
 
     return AppScaffold(
-      topBanner: withBanner ? const OneMinuteBanner() : null,
+      topBanner: widget.withBanner ? const OneMinuteBanner() : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          LiveTrainSync(trip: trip),
+          LiveTrainSync(key: _syncKey, trip: trip),
           // 요약 카드
           Container(
             padding: const EdgeInsets.all(AppTokens.s20),
@@ -38,11 +51,22 @@ class LineMapScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  '${trip.destinationName}역까지',
-                  style: AppType.bodyStrong.copyWith(
-                    color: t.isWire ? t.inkSub : t.onBrand,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        '${trip.destinationName}역까지',
+                        style: AppType.bodyStrong.copyWith(
+                          color: t.isWire ? t.inkSub : t.onBrand,
+                        ),
+                      ),
+                    ),
+                    RefreshButton(
+                      onPressed: _refresh,
+                      color: t.isWire ? t.inkSub : t.onBrand,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -179,12 +203,18 @@ class LineMapScreen extends StatelessWidget {
             text: '데모 이동입니다. 휴대폰 위치가 곧 열차의 실시간 위치는 아니며, 실제 앱에서는 별도 검증이 필요합니다.',
           ),
           const SizedBox(height: AppTokens.s16),
-          LivePositionCard(apiLineName: trip.line.apiLineName),
+          LivePositionCard(
+            key: ValueKey('position-${trip.line.id}-$_refreshTick'),
+            apiLineName: trip.line.apiLineName,
+          ),
           const SizedBox(height: AppTokens.s12),
-          LiveArrivalCard(stationName: trip.currentName),
+          LiveArrivalCard(
+            key: ValueKey('current-arrival-${trip.currentName}-$_refreshTick'),
+            stationName: trip.currentName,
+          ),
         ],
       ),
-      bottom: withBanner
+      bottom: widget.withBanner
           ? PrimaryButton(
               label: '하차 완료',
               icon: Icons.check,

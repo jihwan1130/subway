@@ -21,7 +21,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 하차역 선택
-    expect(find.text('내릴까요?'), findsOneWidget);
+    expect(find.text('어느 역에서 내릴까요?'), findsOneWidget);
     await tester.tap(find.text('사당에서 내릴게요'));
     await tester.pumpAndSettle();
 

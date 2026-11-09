@@ -200,21 +200,22 @@ class LiveTrainSync extends StatefulWidget {
   final TripState trip;
 
   @override
-  State<LiveTrainSync> createState() => _LiveTrainSyncState();
+  State<LiveTrainSync> createState() => LiveTrainSyncState();
 }
 
-class _LiveTrainSyncState extends State<LiveTrainSync> {
+class LiveTrainSyncState extends State<LiveTrainSync> {
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     if (!SeoulRealtimeService.hasPositionKey) return;
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _sync());
-    _sync();
+    _timer = Timer.periodic(const Duration(seconds: 15), (_) => refreshNow());
+    refreshNow();
   }
 
-  Future<void> _sync() async {
+  /// 15초 주기를 기다리지 않고 지금 바로 한 번 더 받아온다.
+  Future<void> refreshNow() async {
     final String? trainNo = widget.trip.trackedTrainNo;
     if (trainNo == null || !SeoulRealtimeService.hasPositionKey) return;
 

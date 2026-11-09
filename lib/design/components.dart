@@ -315,6 +315,32 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
+/// 열차 정보·시간을 즉시 다시 받아오는 새로고침 버튼.
+class RefreshButton extends StatelessWidget {
+  const RefreshButton({super.key, required this.onPressed, this.color, this.size = 20});
+
+  final VoidCallback onPressed;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Semantics(
+      button: true,
+      label: '새로고침',
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(AppTokens.rField),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTokens.s8),
+          child: Icon(Icons.refresh, size: size, color: color ?? t.inkSub),
+        ),
+      ),
+    );
+  }
+}
+
 /// 시안용 안내 문구 — 예시 데이터임을 화면 안에서 분명히 한다.
 class DemoNote extends StatelessWidget {
   const DemoNote({super.key, required this.text});

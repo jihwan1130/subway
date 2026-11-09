@@ -20,6 +20,7 @@ class TrainCheckScreen extends StatefulWidget {
 
 class _TrainCheckScreenState extends State<TrainCheckScreen> {
   int _boardingMode = 0; // 0: 방금 탔어요, 1: 이미 이동 중이에요
+  int _refreshTick = 0;
 
   Future<void> _pickBoardingTime(BuildContext context, TripState trip) async {
     final TimeOfDay? picked = await showTimePicker(
@@ -48,9 +49,17 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            '지금 어떤 열차에\n타고 있나요?',
-            style: AppType.display.copyWith(color: t.ink),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  '지금 어떤 열차에\n타고 있나요?',
+                  style: AppType.display.copyWith(color: t.ink),
+                ),
+              ),
+              RefreshButton(onPressed: () => setState(() => _refreshTick++)),
+            ],
           ),
           const SizedBox(height: AppTokens.s8),
           Text(
@@ -162,12 +171,16 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
           ),
           const SizedBox(height: AppTokens.s16),
           LiveTrainPickerCard(
+            key: ValueKey('train-picker-$_refreshTick'),
             line: trip.line,
             boardingStationName: trip.boardingName,
             trip: trip,
           ),
           const SizedBox(height: AppTokens.s12),
-          LiveArrivalCard(stationName: trip.boardingName),
+          LiveArrivalCard(
+            key: ValueKey('arrival-${trip.boardingName}-$_refreshTick'),
+            stationName: trip.boardingName,
+          ),
         ],
       ),
       bottom: PrimaryButton(
