@@ -135,7 +135,9 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
                   children: <Widget>[
                     SectionLabel(text: isOngoing ? '현재 시각' : '탑승 시각'),
                     FauxField(
-                      text: isOngoing ? _nowClockLabel() : trip.boardingClockLabel,
+                      text: isOngoing
+                          ? _nowClockLabel()
+                          : trip.boardingClockLabel,
                       trailingIcon: Icons.schedule,
                       onTap: isOngoing
                           ? null
@@ -190,8 +192,7 @@ class _TrainCheckScreenState extends State<TrainCheckScreen> {
       ),
       bottom: PrimaryButton(
         label: '이 열차 맞아요',
-        onPressed: () =>
-            Navigator.of(context).pushNamed(AppRoutes.destination),
+        onPressed: () => Navigator.of(context).pushNamed(AppRoutes.destination),
       ),
     );
   }
@@ -235,8 +236,9 @@ class _Segmented extends StatelessWidget {
                       color: i == selected ? t.surface : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppTokens.rField),
                       border: Border.all(
-                        color:
-                            i == selected ? t.borderStrong : Colors.transparent,
+                        color: i == selected
+                            ? t.borderStrong
+                            : Colors.transparent,
                         width: t.borderWidth,
                       ),
                     ),
@@ -300,7 +302,10 @@ class _DirectionCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: AppType.bodyStrong.copyWith(color: t.ink, fontSize: 17),
+                  style: AppType.bodyStrong.copyWith(
+                    color: t.ink,
+                    fontSize: 17,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

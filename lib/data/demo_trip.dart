@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 
 import 'seoul_subway.dart';
+import 'station_search.dart';
 
 /// 노선도에 그릴 한 칸.
 class TripStop {
@@ -22,10 +23,7 @@ class TripStop {
   final bool isDestination;
 }
 
-/// 데모 이동 상태.
-///
-/// 실제 열차 조회는 하지 않는다. 탑승 시각(예시)에서 한 정거장당 2분씩
-/// 더하는 고정 계산으로 도착 시각을 만들어 보여줄 뿐이다.
+/// Selected journey and verified train position. ETA helpers are estimates only.
 class TripState extends ChangeNotifier {
   SubwayLine _line = SeoulSubway.line2;
   int _boardingIndex = SeoulSubway.line2.indexOf('강남');
@@ -47,6 +45,77 @@ class TripState extends ChangeNotifier {
   /// 실시간 위치 API로 특정 열차를 골라 추적 중이면 그 열차 번호가 들어간다.
   /// null 이면 데모(가짜) 이동 상태라는 뜻이다.
   String? _trackedTrainNo;
+  DateTime? _positionUpdatedAt;
+
+  /// 실제로 확인한 마지막 위치. 시간으로 어림해 앞서간 만큼은 되돌릴 수 있다.
+  int _confirmed = 0;
+  bool _estimated = false;
+
+  int? _minutesLeft;
+  DateTime? _arriveAt;
+  double _between = 0;
+  int? _trainStep;
+  bool _entering = false;
+
+  /// 지금 역과 다음 역 사이 어디쯤인지 (0 = 역에 서 있음)
+  double get between => arrived ? 0 : _between;
+  bool get isMoving => between > 0;
+
+  /// 열차가 실제로 있는 곳 (탄 역에서 몇 정거장 째). 아직 안 온 열차면 음수다.
+  int get trainStep => _trainStep ?? _progress;
+
+  /// 탄다고 한 역에 열차가 아직 들어오지 않았는지
+  bool get isWaiting =>
+      _progress == 0 && (trainStep < 0 || (trainStep == 0 && _entering));
+
+  /// 지금 어디인지 짧게.
+  /// '용산으로 오는 중 · 2정거장 전' / '곧 용산 도착' / '지금 용산' / '용산 → 남영 이동 중'
+  String get whereLabel {
+    if (isWaiting) {
+      final away = -trainStep;
+      return away > 1 || (away == 1 && !isMoving)
+          ? '${towardLabel(boardingName)} 오는 중 · $away정거장 전'
+          : '곧 $boardingName 도착';
+    }
+    if (_entering && !arrived) return '곧 $currentName 도착';
+    return isMoving
+        ? '$currentName → $nextStationName 이동 중'
+        : '지금 $currentName';
+  }
+
+  /// 열차 위치로 계산한 남은 시간을 반영한다.
+  void updateClock({
+    required int minutesLeft,
+    required DateTime arriveAt,
+    required double between,
+    int? trainStep,
+    bool entering = false,
+  }) {
+    if (minutesLeft == _minutesLeft &&
+        arriveAt == _arriveAt &&
+        trainStep == _trainStep &&
+        entering == _entering &&
+        (between - _between).abs() < 0.02) {
+      return;
+    }
+    _minutesLeft = minutesLeft;
+    _arriveAt = arriveAt;
+    _between = between;
+    _trainStep = trainStep;
+    _entering = entering;
+    notifyListeners();
+  }
+
+  void _clearClock() {
+    _minutesLeft = null;
+    _arriveAt = null;
+    _between = 0;
+    _trainStep = null;
+    _entering = false;
+  }
+
+  /// 지금 위치가 실시간 정보가 아니라 걸린 시간으로 어림한 것인지
+  bool get isEstimated => _estimated;
   String? get trackedTrainNo => _trackedTrainNo;
   bool get isTrackingLiveTrain => _trackedTrainNo != null;
 
@@ -105,11 +174,16 @@ class TripState extends ChangeNotifier {
   String get directionLabel =>
       _line.isLoop ? '$terminalName순환' : '$terminalName 방면';
 
-  String get nextStationName => stationAtStep(_progress + 1 <= maxStep ? _progress + 1 : _progress);
+  String get nextStationName =>
+      stationAtStep(_progress + 1 <= maxStep ? _progress + 1 : _progress);
 
-  int get stopsLeft => _destOffset - _progress;
+  int get stopsLeft => (_destOffset - _progress).clamp(0, maxStep);
   bool get arrived => _progress >= _destOffset;
-  String get minutesLeftLabel => '${stopsLeft * _minutesPerStop}분';
+
+  /// 내리지 못하고 지나쳤는지
+  bool get passedStop => _progress > _destOffset;
+  String get minutesLeftLabel =>
+      '${_minutesLeft ?? stopsLeft * _minutesPerStop}분';
 
   /// 예시 도착 시각 (탑승 시각 + 정거장 × 2분)
   String etaAtStep(int step) {
@@ -130,15 +204,20 @@ class TripState extends ChangeNotifier {
     return '$ampm ${h12.toString().padLeft(2, '0')}:'
         '${_boardingTime.minute.toString().padLeft(2, '0')}';
   }
-  String get destinationEta => etaAtStep(_destOffset);
+
+  String get destinationEta {
+    final at = _arriveAt;
+    if (at == null) return etaAtStep(_destOffset);
+    return '${at.hour.toString().padLeft(2, '0')}:'
+        '${at.minute.toString().padLeft(2, '0')}';
+  }
 
   /// 하차역으로 고를 수 있는 역들 (탑승역 다음 역부터 종점까지)
+  /// [query] 는 한글·초성(ㅅㄱ)·영어(singil) 모두 된다.
   List<TripStop> selectableStops({String query = ''}) {
-    final String q = query.trim();
     final List<TripStop> out = <TripStop>[];
     for (int step = 1; step <= maxStep; step++) {
       final String name = stationAtStep(step);
-      if (q.isNotEmpty && !name.contains(q)) continue;
       out.add(
         TripStop(
           step: step,
@@ -150,7 +229,8 @@ class TripState extends ChangeNotifier {
         ),
       );
     }
-    return out;
+    if (query.trim().isEmpty) return out;
+    return StationSearch.filter(out, query, (stop) => stop.name);
   }
 
   /// 노선도에 그릴 구간. 역이 많은 노선은 가운데를 접어서 보여준다.
@@ -164,8 +244,8 @@ class TripState extends ChangeNotifier {
       if (s > 0 && s < _destOffset) keep.add(s);
     }
 
-    final List<int> steps = keep.where((int s) => s >= 0 && s <= _destOffset).toList()
-      ..sort();
+    final List<int> steps =
+        keep.where((int s) => s >= 0 && s <= _destOffset).toList()..sort();
 
     final List<TripStop?> out = <TripStop?>[];
     int? previous;
@@ -188,6 +268,29 @@ class TripState extends ChangeNotifier {
 
   // ── 변경 ──────────────────────────────────────────────────────
 
+  /// Start a fresh selection even when the same station/direction is reused.
+  void prepareBoarding({
+    required SubwayLine line,
+    required String station,
+    required bool forward,
+  }) {
+    final index = line.indexOf(station);
+    if (index < 0) throw ArgumentError.value(station, 'station');
+    _line = line;
+    _boardingIndex = index;
+    _forward = forward;
+    if (!canGo(_forward)) _forward = !_forward;
+    _progress = 0;
+    _confirmed = 0;
+    _estimated = false;
+    _clearClock();
+    _destOffset = maxStep.clamp(1, 4);
+    _boardingTime = TimeOfDay.now();
+    _trackedTrainNo = null;
+    _showOneMinuteBanner = false;
+    notifyListeners();
+  }
+
   void selectLine(SubwayLine line) {
     if (line.id == _line.id) return;
     _line = line;
@@ -195,6 +298,9 @@ class TripState extends ChangeNotifier {
     _boardingIndex = (line.stations.length * 0.4).round();
     _forward = true;
     _progress = 0;
+    _confirmed = 0;
+    _estimated = false;
+    _clearClock();
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
     _trackedTrainNo = null;
@@ -207,6 +313,9 @@ class TripState extends ChangeNotifier {
     _boardingIndex = i;
     if (!_line.isLoop && maxStep == 0) _forward = !_forward;
     _progress = 0;
+    _confirmed = 0;
+    _estimated = false;
+    _clearClock();
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
     _trackedTrainNo = null;
@@ -223,6 +332,9 @@ class TripState extends ChangeNotifier {
     if (value == _forward) return;
     _forward = value;
     _progress = 0;
+    _confirmed = 0;
+    _estimated = false;
+    _clearClock();
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
     _trackedTrainNo = null;
@@ -237,11 +349,16 @@ class TripState extends ChangeNotifier {
     required String trainNo,
     required int currentIndex,
     required bool movingForward,
+    bool preserveBoarding = false,
   }) {
     _trackedTrainNo = trainNo;
-    _boardingIndex = currentIndex;
+    _positionUpdatedAt = DateTime.now();
+    if (!preserveBoarding) _boardingIndex = currentIndex;
     _forward = movingForward;
     _progress = 0;
+    _confirmed = 0;
+    _estimated = false;
+    _clearClock();
     _destOffset = maxStep >= 4 ? 4 : maxStep;
     _showOneMinuteBanner = false;
     notifyListeners();
@@ -250,21 +367,50 @@ class TripState extends ChangeNotifier {
   /// 추적 중인 열차의 실시간 위치를 반영해 진행 상태를 갱신한다.
   void updateTrackedPosition(int currentIndex) {
     if (_trackedTrainNo == null) return;
+    if (currentIndex < 0 || currentIndex >= _line.stations.length) return;
     final int n = _line.stations.length;
     int steps;
     if (_line.isLoop) {
       final int diff = currentIndex - _boardingIndex;
       steps = _forward ? ((diff % n) + n) % n : ((-diff % n) + n) % n;
     } else {
-      steps = _forward ? currentIndex - _boardingIndex : _boardingIndex - currentIndex;
+      steps = _forward
+          ? currentIndex - _boardingIndex
+          : _boardingIndex - currentIndex;
     }
+    // Ignore stale/reversed positions and implausible loop wraparounds.
+    final elapsed = DateTime.now().difference(
+      _positionUpdatedAt ?? DateTime.now(),
+    );
+    final maximumAdvance = 5 + elapsed.inMinutes * 3;
+    if (steps < _confirmed || steps - _confirmed > maximumAdvance) return;
     _progress = steps.clamp(0, maxStep);
+    _confirmed = _progress;
+    _estimated = false;
+    _positionUpdatedAt = DateTime.now();
     notifyListeners();
   }
 
   void stopTrackingTrain() {
     if (_trackedTrainNo == null) return;
     _trackedTrainNo = null;
+    notifyListeners();
+  }
+
+  /// 사용자가 알려준 현재 역. 어림이 앞서갔을 수 있어 뒤로도 고칠 수 있다.
+  void setManualPosition(int step) {
+    if (_trackedTrainNo != null || step < 0 || step > _destOffset) return;
+    _progress = step;
+    _confirmed = step;
+    _estimated = false;
+    notifyListeners();
+  }
+
+  /// 실시간 위치를 모를 때 걸린 시간으로 어림한 위치. 앞으로만 간다.
+  void estimatePosition(int step) {
+    if (step <= _progress || step > _destOffset) return;
+    _progress = step;
+    _estimated = true;
     notifyListeners();
   }
 
@@ -295,6 +441,7 @@ class TripState extends ChangeNotifier {
     if (step <= 0 || step > maxStep || step == _destOffset) return;
     _destOffset = step;
     if (_progress >= _destOffset) _progress = 0;
+    _clearClock();
     notifyListeners();
   }
 

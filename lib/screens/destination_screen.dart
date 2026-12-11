@@ -253,8 +253,10 @@ class _AlertRow extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         title,
-                        style: AppType.bodyStrong
-                            .copyWith(color: t.ink, fontSize: 17),
+                        style: AppType.bodyStrong.copyWith(
+                          color: t.ink,
+                          fontSize: 17,
+                        ),
                       ),
                       const SizedBox(width: AppTokens.s8),
                       StatusChip(
@@ -262,8 +264,9 @@ class _AlertRow extends StatelessWidget {
                         icon: value
                             ? Icons.notifications_active
                             : Icons.notifications_off_outlined,
-                        emphasis:
-                            value ? ChipEmphasis.soft : ChipEmphasis.outline,
+                        emphasis: value
+                            ? ChipEmphasis.soft
+                            : ChipEmphasis.outline,
                       ),
                     ],
                   ),

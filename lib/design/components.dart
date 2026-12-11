@@ -161,13 +161,13 @@ class StatusChip extends StatelessWidget {
     final Color fg = solid
         ? t.onBrand
         : outline
-            ? t.inkSub
-            : t.inkOnTint;
+        ? t.inkSub
+        : t.inkOnTint;
     final Color bgColor = solid
         ? t.brand
         : outline
-            ? t.surface
-            : t.brandSoft;
+        ? t.surface
+        : t.brandSoft;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -197,12 +197,7 @@ enum ChipEmphasis { solid, soft, outline }
 
 /// 호선 번호 원형 배지.
 class LineBadge extends StatelessWidget {
-  const LineBadge({
-    super.key,
-    this.number = '2',
-    this.size = 28,
-    this.color,
-  });
+  const LineBadge({super.key, this.number = '2', this.size = 28, this.color});
 
   final String number;
   final double size;
@@ -284,10 +279,7 @@ class CheckMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: checked ? t.brand : t.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: checked ? t.brand : t.borderStrong,
-          width: 2,
-        ),
+        border: Border.all(color: checked ? t.brand : t.borderStrong, width: 2),
       ),
       child: checked ? Icon(Icons.check, size: 18, color: t.onBrand) : null,
     );
@@ -319,7 +311,12 @@ class SectionLabel extends StatelessWidget {
 
 /// 열차 정보·시간을 즉시 다시 받아오는 새로고침 버튼.
 class RefreshButton extends StatefulWidget {
-  const RefreshButton({super.key, required this.onPressed, this.color, this.size = 20});
+  const RefreshButton({
+    super.key,
+    required this.onPressed,
+    this.color,
+    this.size = 20,
+  });
 
   /// 새로고침 동작. 끝날 때까지(혹은 최소 회전 시간 동안) 아이콘이 돈다.
   final Future<void> Function() onPressed;
@@ -433,10 +430,7 @@ class DemoNote extends StatelessWidget {
         Icon(Icons.info_outline, size: 14, color: t.inkMuted),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            text,
-            style: AppType.caption.copyWith(color: t.inkMuted),
-          ),
+          child: Text(text, style: AppType.caption.copyWith(color: t.inkMuted)),
         ),
       ],
     );

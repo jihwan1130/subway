@@ -84,7 +84,10 @@ class _LiveTrainPickerCardState extends State<LiveTrainPickerCard> {
               Expanded(
                 child: Text(
                   '${widget.boardingStationName} 근처 실제 열차',
-                  style: AppType.bodyStrong.copyWith(color: t.ink, fontSize: 15),
+                  style: AppType.bodyStrong.copyWith(
+                    color: t.ink,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ],
@@ -97,48 +100,51 @@ class _LiveTrainPickerCardState extends State<LiveTrainPickerCard> {
           const SizedBox(height: AppTokens.s12),
           FutureBuilder<List<LiveTrainCandidate>>(
             future: _future,
-            builder: (
-              BuildContext context,
-              AsyncSnapshot<List<LiveTrainCandidate>> snap,
-            ) {
-              if (snap.connectionState == ConnectionState.waiting) {
-                return Text(
-                  '불러오는 중...',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              if (snap.hasError) {
-                return Text(
-                  '${snap.error}',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              final List<LiveTrainCandidate> candidates =
-                  snap.data ?? const <LiveTrainCandidate>[];
-              if (candidates.isEmpty) {
-                return Text(
-                  '근처에서 운행 중인 열차를 찾지 못했어요',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  for (final LiveTrainCandidate c in candidates.take(5)) ...<Widget>[
-                    _CandidateTile(
-                      candidate: c,
-                      selected: widget.trip.trackedTrainNo == c.trainNo,
-                      onTap: () => widget.trip.startTrackingTrain(
-                        trainNo: c.trainNo,
-                        currentIndex: c.currentIndex,
-                        movingForward: c.movingForward,
-                      ),
-                    ),
-                    const SizedBox(height: AppTokens.s8),
-                  ],
-                ],
-              );
-            },
+            builder:
+                (
+                  BuildContext context,
+                  AsyncSnapshot<List<LiveTrainCandidate>> snap,
+                ) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return Text(
+                      '불러오는 중...',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  if (snap.hasError) {
+                    return Text(
+                      '${snap.error}',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  final List<LiveTrainCandidate> candidates =
+                      snap.data ?? const <LiveTrainCandidate>[];
+                  if (candidates.isEmpty) {
+                    return Text(
+                      '근처에서 운행 중인 열차를 찾지 못했어요',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      for (final LiveTrainCandidate c in candidates.take(
+                        5,
+                      )) ...<Widget>[
+                        _CandidateTile(
+                          candidate: c,
+                          selected: widget.trip.trackedTrainNo == c.trainNo,
+                          onTap: () => widget.trip.startTrackingTrain(
+                            trainNo: c.trainNo,
+                            currentIndex: c.currentIndex,
+                            movingForward: c.movingForward,
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.s8),
+                      ],
+                    ],
+                  );
+                },
           ),
         ],
       ),
@@ -175,7 +181,10 @@ class _CandidateTile extends StatelessWidget {
               children: <Widget>[
                 Text(
                   candidate.segmentLabel,
-                  style: AppType.bodyStrong.copyWith(color: t.ink, fontSize: 15),
+                  style: AppType.bodyStrong.copyWith(
+                    color: t.ink,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

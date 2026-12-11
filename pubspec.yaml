@@ -7,9 +7,15 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
+  audioplayers: ^6.8.1
+  cupertino_icons: ^2.0.0
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^23.0.1
+  geolocator: ^14.0.1
   http: ^1.2.0
+  permission_handler: ^13.0.2
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -21,3 +27,33 @@ flutter:
 
   assets:
     - assets/subway.png
+    - assets/logo_transparent.png
+    # 서울교통공사 빠른하차 (tool/fetch_quick_exits.js 로 갱신)
+    - assets/quick_exits.json
+    # 국토교통부 빠른 환승 (tool/build_fast_transfers.js 로 갱신)
+    - assets/fast_transfers.json
+    # 하차 알람음 (assets/alram*.mp3 를 tool/make_alarm_sounds.py 로 다듬은 것)
+    - assets/alarms/
+    # 시작(스플래시) 화면 전용
+    - assets/splash/station_background.png
+    - assets/splash/train_logo_red_blue.png
+
+  # 한글이 Pretendard 대체 폰트로 가늘게 보이는 문제를 막기 위해 앱에 직접 넣는다.
+  # google/fonts 의 NotoSansKR[wght] 가변 폰트를 정적 굵기로 뽑아 한글·라틴 영역만 남긴 것.
+  fonts:
+    - family: Noto Sans KR
+      fonts:
+        - asset: assets/fonts/NotoSansKR-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansKR-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansKR-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansKR-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansKR-ExtraBold.ttf
+          weight: 800
+    # 시작(스플래시) 화면 문구 전용. 굵기는 하나뿐이다. (SIL OFL, Jua-OFL.txt)
+    - family: Jua
+      fonts:
+        - asset: assets/fonts/Jua-Regular.ttf

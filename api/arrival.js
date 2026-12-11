@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
   }
 
   const url =
-    `http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimeStationArrival/0/5/` +
+    `http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimeStationArrival/0/20/` +
     encodeURIComponent(station);
 
   try {

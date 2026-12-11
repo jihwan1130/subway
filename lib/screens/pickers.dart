@@ -118,11 +118,7 @@ class _LinePickerBody extends StatelessWidget {
                 },
                 child: Row(
                   children: <Widget>[
-                    LineBadge(
-                      number: line.badge,
-                      size: 34,
-                      color: line.color,
-                    ),
+                    LineBadge(number: line.badge, size: 34, color: line.color),
                     const SizedBox(width: AppTokens.s12),
                     Expanded(
                       child: Column(
@@ -130,16 +126,14 @@ class _LinePickerBody extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             line.name,
-                            style:
-                                AppType.stationMd.copyWith(color: t.ink),
+                            style: AppType.stationMd.copyWith(color: t.ink),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             line.isLoop
                                 ? '순환선 · ${line.stations.length}개 역'
                                 : '${line.stations.first} ~ ${line.stations.last} · ${line.stations.length}개 역',
-                            style:
-                                AppType.caption.copyWith(color: t.inkSub),
+                            style: AppType.caption.copyWith(color: t.inkSub),
                           ),
                         ],
                       ),
@@ -215,8 +209,11 @@ class _StationPickerBodyState extends State<_StationPickerBody> {
                     AppTokens.s24,
                   ),
                   itemCount: stations.length,
-                  separatorBuilder: (_, _) =>
-                      Divider(height: 1, color: t.border, thickness: t.borderWidth),
+                  separatorBuilder: (_, _) => Divider(
+                    height: 1,
+                    color: t.border,
+                    thickness: t.borderWidth,
+                  ),
                   itemBuilder: (BuildContext context, int i) {
                     final String name = stations[i];
                     final bool selected = name == trip.boardingName;
@@ -240,10 +237,7 @@ class _StationPickerBodyState extends State<_StationPickerBody> {
                               ),
                             ),
                             if (selected)
-                              const StatusChip(
-                                label: '탑승역',
-                                icon: Icons.check,
-                              ),
+                              const StatusChip(label: '탑승역', icon: Icons.check),
                           ],
                         ),
                       ),

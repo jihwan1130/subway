@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
 
 import 'app/app_shell.dart';
+import 'data/app_preferences.dart';
 import 'data/demo_trip.dart';
+import 'data/seoul_subway.dart';
 import 'design/tokens.dart';
-import 'screens/arrived_screen.dart';
-import 'screens/destination_screen.dart';
-import 'screens/line_map_screen.dart';
-import 'screens/one_stop_alert_screen.dart';
-import 'screens/permission_screen.dart';
-import 'screens/routes.dart';
-import 'screens/splash_screen.dart';
-import 'screens/style_guide_screen.dart';
-import 'screens/train_check_screen.dart';
+import 'screens/launch_screen.dart';
 
 void main() => runApp(const DochakApp());
 
-/// '도착했어' 하차 알림 앱 — 모바일 UI 시안 / 클릭 가능한 프로토타입.
-///
-/// 예시 데이터와 데모 이동만 사용하며 실제 열차 조회·백그라운드 알림은 포함하지 않는다.
+/// 도착했어: simple boarding setup, live journey, maps and notification settings.
 class DochakApp extends StatefulWidget {
-  const DochakApp({super.key});
+  const DochakApp({super.key, this.initialLine = SeoulSubway.line1});
+
+  /// 처음 켰을 때 이용 노선 (기본 1호선, 탑승역 신도림).
+  final SubwayLine initialLine;
 
   @override
   State<DochakApp> createState() => _DochakAppState();
@@ -27,95 +22,145 @@ class DochakApp extends StatefulWidget {
 
 class _DochakAppState extends State<DochakApp> {
   // 최초 표시는 컬러 라이트 UI.
-  UiMode _mode = UiMode.color;
-  final TripState _trip = TripState();
+  final UiMode _mode = UiMode.color;
+  late final TripState _trip = TripState()
+    ..prepareBoarding(
+      line: widget.initialLine,
+      station: widget.initialLine.stations.contains('신도림')
+          ? '신도림'
+          : widget.initialLine.stations.first,
+      forward: true,
+    );
+  final AppPreferences _preferences = AppPreferences();
 
   @override
   void initState() {
     super.initState();
-    // 선택한 호선이 바뀌면 앱 전체 색을 다시 만든다.
-    _trip.addListener(_onTripChanged);
+    _preferences.load();
   }
 
   @override
   void dispose() {
-    _trip.removeListener(_onTripChanged);
+    _preferences.dispose();
     _trip.dispose();
     super.dispose();
   }
 
-  void _onTripChanged() => setState(() {});
-
   @override
   Widget build(BuildContext context) {
-    final AppTokens tokens = _mode == UiMode.color
-        ? AppTokens.forLine(_trip.line.color)
-        : AppTokens.wire;
-
-    return AppTokensScope(
-      tokens: tokens,
-      child: ModeScope(
-        mode: _mode,
-        onToggle: (UiMode m) => setState(() => _mode = m),
-        child: TripScope(
-          trip: _trip,
-          child: MaterialApp(
-            title: '도착했어',
-            debugShowCheckedModeBanner: false,
-            theme: _themeFor(tokens),
-            initialRoute: AppRoutes.splash,
-            routes: <String, WidgetBuilder>{
-              AppRoutes.splash: (_) => const SplashScreen(),
-              AppRoutes.trainCheck: (_) => const TrainCheckScreen(),
-              AppRoutes.destination: (_) => const DestinationScreen(),
-              AppRoutes.permission: (_) => const PermissionScreen(),
-              AppRoutes.lineMap: (_) => const LineMapScreen(),
-              AppRoutes.oneStopAlert: (_) => const OneStopAlertScreen(),
-              AppRoutes.oneMinuteBanner: (_) =>
-                  const LineMapScreen(withBanner: true),
-              AppRoutes.arrived: (_) => const ArrivedScreen(),
-              AppRoutes.styleGuide: (_) => const StyleGuideScreen(),
-            },
-            builder: (BuildContext context, Widget? child) {
-              // 넓은 화면(웹·데스크톱)에서는 휴대폰 폭으로 가운데 정렬한다.
-              return ColoredBox(
-                color: tokens.bg,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: child ?? const SizedBox.shrink(),
-                  ),
+    // 리스너를 따로 등록하지 않고, 이용 노선·테마가 바뀔 때마다 여기서 바로 다시 계산한다.
+    // (hot reload 뒤에도 색이 멈추지 않게)
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[_trip, _preferences]),
+      builder: (context, _) {
+        // 기본은 라이트. 설정 > 화면에서 다크로 바꿀 수 있다.
+        // 강조색은 이용 노선 색을 따른다 (2호선 = 기본 초록).
+        final AppTokens tokens = AppTokens.forLine(
+          _trip.line.color,
+          dark: _preferences.darkMode,
+        );
+        return AppTokensScope(
+          tokens: tokens,
+          child: ModeScope(
+            mode: _mode,
+            onToggle: (_) {},
+            child: TripScope(
+              trip: _trip,
+              child: PreferencesScope(
+                preferences: _preferences,
+                child: MaterialApp(
+                  title: '도착했어',
+                  debugShowCheckedModeBanner: false,
+                  theme: _buildTheme(tokens),
+                  home: const LaunchScreen(),
+                  builder: (BuildContext context, Widget? child) {
+                    // 넓은 화면(웹·데스크톱)에서는 휴대폰 폭으로 가운데 정렬한다.
+                    return ColoredBox(
+                      color: tokens.bg,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: child ?? const SizedBox.shrink(),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  // ColorScheme.fromSeed 는 비싸서 같은 팔레트면 다시 만들지 않는다.
-  Color? _themedBrand;
-  ThemeData? _cachedTheme;
+  static final ThemeData _lightTheme = _makeTheme(AppTokens.light);
+  static final ThemeData _darkTheme = _makeTheme(AppTokens.dark);
 
-  ThemeData _themeFor(AppTokens t) {
-    if (_cachedTheme != null && _themedBrand == t.brand) return _cachedTheme!;
-    _themedBrand = t.brand;
-    return _cachedTheme = _buildTheme(t);
-  }
+  static final Map<AppTokens, ThemeData> _themes = <AppTokens, ThemeData>{};
 
-  ThemeData _buildTheme(AppTokens t) {
+  ThemeData _buildTheme(AppTokens t) => identical(t, AppTokens.light)
+      ? _lightTheme
+      : identical(t, AppTokens.dark)
+      ? _darkTheme
+      : _themes.putIfAbsent(t, () => _makeTheme(t));
+
+  static ThemeData _makeTheme(AppTokens t) {
+    final OutlineInputBorder field = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppTokens.rField),
+      borderSide: BorderSide(color: t.border, width: t.borderWidth),
+    );
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: t.brightness,
       scaffoldBackgroundColor: t.bg,
+      fontFamily: AppType.family,
       fontFamilyFallback: AppType.fallback,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: t.brand,
-        brightness: Brightness.light,
-      ).copyWith(surface: t.surface),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: t.brand,
+            brightness: t.brightness,
+          ).copyWith(
+            primary: t.brand,
+            onPrimary: t.onBrand,
+            surface: t.surface,
+            onSurface: t.ink,
+          ),
       splashFactory: InkRipple.splashFactory,
       dividerColor: t.border,
+      textTheme: (t.isDark ? ThemeData.dark() : ThemeData.light()).textTheme
+          .apply(
+            fontFamily: AppType.family,
+            fontFamilyFallback: AppType.fallback,
+            bodyColor: t.ink,
+            displayColor: t.ink,
+          ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: t.brandStrong,
+          textStyle: AppType.bodyStrong,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: t.surface,
+        hintStyle: AppType.body.copyWith(color: t.inkMuted),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.s16,
+          vertical: AppTokens.s16,
+        ),
+        border: field,
+        enabledBorder: field,
+        focusedBorder: field.copyWith(
+          borderSide: BorderSide(color: t.brand, width: 1.6),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: t.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
     );
   }
 }

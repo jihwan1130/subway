@@ -36,7 +36,10 @@ class OneStopAlertScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: t.isWire ? t.surface : t.brand,
                   borderRadius: BorderRadius.circular(AppTokens.rChip),
-                  border: Border.all(color: t.borderStrong, width: t.borderWidth),
+                  border: Border.all(
+                    color: t.borderStrong,
+                    width: t.borderWidth,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -118,7 +121,10 @@ class OneStopAlertScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${trip.destinationEta} 도착 예상 · 남은 ${trip.stopsLeft}정거장',
-                  style: AppType.caption.copyWith(color: t.inkSub, fontSize: 14),
+                  style: AppType.caption.copyWith(
+                    color: t.inkSub,
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),

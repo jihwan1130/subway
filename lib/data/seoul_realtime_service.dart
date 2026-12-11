@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// 서울 열린데이터광장 실시간 지하철 API 응답 한 줄.
@@ -10,6 +11,9 @@ class RealtimeArrival {
     required this.destinationName,
     required this.message,
     required this.secondsLeft,
+    this.trainNo = '',
+    this.trainKind = '',
+    this.arrivalCode = '',
   });
 
   factory RealtimeArrival.fromJson(Map<String, dynamic> json) {
@@ -19,6 +23,9 @@ class RealtimeArrival {
       destinationName: json['bstatnNm'] as String? ?? '',
       message: json['arvlMsg2'] as String? ?? '',
       secondsLeft: int.tryParse('${json['barvlDt'] ?? ''}') ?? 0,
+      trainNo: '${json['btrainNo'] ?? ''}',
+      trainKind: '${json['btrainSttus'] ?? ''}',
+      arrivalCode: '${json['arvlCd'] ?? ''}',
     );
   }
 
@@ -33,6 +40,15 @@ class RealtimeArrival {
   /// 원본 API 문구. 예: '전역 도착', '2분 30초 후', '[2]번째 전역 (선바위)'
   final String message;
   final int secondsLeft;
+
+  /// 열차 번호 (실시간 위치 API 의 trainNo 와 같다)
+  final String trainNo;
+
+  /// 열차 종류: '일반', '급행', 'ITX', '특급' 등
+  final String trainKind;
+
+  /// 도착 코드: 0 진입, 1 도착, 2 출발, 3 전역출발, 4 전역진입, 5 전역도착, 99 운행중
+  final String arrivalCode;
 
   static final RegExp _nthStationPattern = RegExp(r'^\[(\d+)\]번째 전역');
 
@@ -53,6 +69,9 @@ class RealtimePosition {
     required this.isUpDirection,
     required this.statusLabel,
     required this.isDeparted,
+    this.statusCode = '1',
+    this.recordedAt,
+    this.express = false,
   });
 
   factory RealtimePosition.fromJson(Map<String, dynamic> json) {
@@ -64,8 +83,12 @@ class RealtimePosition {
       terminalStationName: json['statnTnm'] as String? ?? '',
       isUpDirection: '${json['updnLine']}' == '0',
       statusLabel: _statusLabel(statusCode),
-      // 2(출발)·3(전역 출발) 이면 statnNm 역을 이미 떠나 다음 역으로 가는 중이다.
-      isDeparted: statusCode == '2' || statusCode == '3',
+      // 실제 열차를 지켜보면 같은 역에서 0(진입) → 1(도착) → 2(출발) 순서로 바뀐 뒤
+      // 다음 역으로 넘어간다. 3(전역 출발)은 바로 앞 역을 떠나 이 역으로 오는 중이다.
+      isDeparted: statusCode == '2',
+      statusCode: statusCode,
+      recordedAt: _parseTime(json['recptnDt']),
+      express: !<String>{'0', '', 'null'}.contains('${json['directAt']}'),
     );
   }
 
@@ -75,6 +98,19 @@ class RealtimePosition {
   final bool isUpDirection;
   final String statusLabel;
   final bool isDeparted;
+
+  /// 0 진입, 1 도착, 2 출발, 3 전역 출발
+  final String statusCode;
+
+  /// 서버가 이 위치를 기록한 시각. 받은 때보다 보통 1분쯤 이르다.
+  final DateTime? recordedAt;
+
+  static DateTime? _parseTime(Object? raw) => raw is String
+      ? DateTime.tryParse('${raw.replaceFirst(' ', 'T')}+09:00')?.toLocal()
+      : null;
+
+  /// 급행 열차인지 (directAt: 0 일반, 1 급행, 7 특급, 9 ITX)
+  final bool express;
 
   static String _statusLabel(String code) {
     switch (code) {
@@ -117,12 +153,19 @@ class SeoulRealtimeService {
   static bool get hasArrivalKey => enabled;
   static bool get hasPositionKey => enabled;
 
-  static const String _proxyBaseUrl = 'https://subway-black.vercel.app/api';
+  static const String _configuredBase = String.fromEnvironment(
+    'SUBWAY_API_BASE_URL',
+  );
+
+  // Web uses its own origin so local previews and deployed copies avoid CORS.
+  static String get _proxyBaseUrl => _configuredBase.isNotEmpty
+      ? _configuredBase
+      : kIsWeb
+      ? Uri.base.resolve('/api').toString()
+      : 'https://subway-black.vercel.app/api';
 
   /// [stationName] 역의 실시간 도착정보 (최대 5건).
-  static Future<List<RealtimeArrival>> fetchArrivals(
-    String stationName,
-  ) async {
+  static Future<List<RealtimeArrival>> fetchArrivals(String stationName) async {
     if (!enabled) {
       throw const SeoulRealtimeException('실시간 도착정보가 꺼져 있습니다.');
     }

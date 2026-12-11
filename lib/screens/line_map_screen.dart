@@ -21,7 +21,8 @@ class LineMapScreen extends StatefulWidget {
 }
 
 class _LineMapScreenState extends State<LineMapScreen> {
-  final GlobalKey<LiveTrainSyncState> _syncKey = GlobalKey<LiveTrainSyncState>();
+  final GlobalKey<LiveTrainSyncState> _syncKey =
+      GlobalKey<LiveTrainSyncState>();
   int _refreshTick = 0;
 
   Future<void> _refresh() async {
@@ -112,7 +113,10 @@ class _LineMapScreenState extends State<LineMapScreen> {
                 const SizedBox(width: 6),
                 Text(
                   trip.directionLabel,
-                  style: AppType.caption.copyWith(color: t.inkSub, fontSize: 14),
+                  style: AppType.caption.copyWith(
+                    color: t.inkSub,
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
@@ -139,9 +143,12 @@ class _LineMapScreenState extends State<LineMapScreen> {
                       ? '실시간 추적 중 · 열차 ${trip.trackedTrainNo}'
                       : '예시 데이터 · ${trip.line.name} 열차 A',
                   style: AppType.caption.copyWith(
-                    color: trip.isTrackingLiveTrain ? t.brandStrong : t.inkMuted,
-                    fontWeight:
-                        trip.isTrackingLiveTrain ? FontWeight.w700 : FontWeight.w500,
+                    color: trip.isTrackingLiveTrain
+                        ? t.brandStrong
+                        : t.inkMuted,
+                    fontWeight: trip.isTrackingLiveTrain
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
               ),
@@ -186,8 +193,10 @@ class _LineMapScreenState extends State<LineMapScreen> {
                     trip.notificationAllowed
                         ? '한 정거장 전 · 도착 1분 전에 알려드려요'
                         : '알림이 꺼져 있어요. 화면을 보고 있어야 확인할 수 있어요',
-                    style:
-                        AppType.caption.copyWith(color: t.inkSub, fontSize: 14),
+                    style: AppType.caption.copyWith(
+                      color: t.inkSub,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppTokens.s8),

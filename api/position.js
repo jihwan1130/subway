@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
   try {
     const upstream = await fetch(url, { signal: AbortSignal.timeout(8000) });
     const body = await upstream.text();
-    res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, s-maxage=8');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.status(upstream.status).send(body);
   } catch (err) {

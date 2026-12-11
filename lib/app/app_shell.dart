@@ -1,20 +1,34 @@
 import 'package:flutter/material.dart';
 
+import '../data/app_preferences.dart';
 import '../data/demo_trip.dart';
 import '../design/tokens.dart';
 
 /// 데모 상태 공급자.
 class TripScope extends InheritedNotifier<TripState> {
-  const TripScope({
-    super.key,
-    required TripState trip,
-    required super.child,
-  }) : super(notifier: trip);
+  const TripScope({super.key, required TripState trip, required super.child})
+    : super(notifier: trip);
 
   static TripState of(BuildContext context) {
-    final TripScope? scope =
-        context.dependOnInheritedWidgetOfExactType<TripScope>();
+    final TripScope? scope = context
+        .dependOnInheritedWidgetOfExactType<TripScope>();
     assert(scope != null, 'TripScope 가 트리에 없습니다.');
+    return scope!.notifier!;
+  }
+}
+
+/// 앱 설정(알림·즐겨찾기·테마) 공급자. 테마가 앱 전체에 걸리므로 맨 위에 둔다.
+class PreferencesScope extends InheritedNotifier<AppPreferences> {
+  const PreferencesScope({
+    super.key,
+    required AppPreferences preferences,
+    required super.child,
+  }) : super(notifier: preferences);
+
+  static AppPreferences of(BuildContext context) {
+    final PreferencesScope? scope = context
+        .dependOnInheritedWidgetOfExactType<PreferencesScope>();
+    assert(scope != null, 'PreferencesScope 가 트리에 없습니다.');
     return scope!.notifier!;
   }
 }
@@ -32,8 +46,8 @@ class ModeScope extends InheritedWidget {
   final ValueChanged<UiMode> onToggle;
 
   static ModeScope of(BuildContext context) {
-    final ModeScope? scope =
-        context.dependOnInheritedWidgetOfExactType<ModeScope>();
+    final ModeScope? scope = context
+        .dependOnInheritedWidgetOfExactType<ModeScope>();
     assert(scope != null, 'ModeScope 가 트리에 없습니다.');
     return scope!;
   }
@@ -179,9 +193,7 @@ class ModeToggle extends StatelessWidget {
                 const SizedBox(width: 5),
                 Text(
                   label,
-                  style: AppType.chip.copyWith(
-                    color: on ? t.ink : t.inkMuted,
-                  ),
+                  style: AppType.chip.copyWith(color: on ? t.ink : t.inkMuted),
                 ),
               ],
             ),

@@ -53,12 +53,30 @@ class TrainTracking {
       final int curIndex = line.indexOf(p.currentStationName);
       if (curIndex < 0) continue; // 다른 지선 소속이라 이 노선 목록엔 없음
 
-      final int stops = (curIndex - boardingIndex).abs();
+      final int difference = (curIndex - boardingIndex).abs();
+      final int stops = line.isLoop && difference > line.stations.length ~/ 2
+          ? line.stations.length - difference
+          : difference;
       if (stops > maxStopsAway) continue;
 
       final int terminalIndex = line.indexOf(p.terminalStationName);
-      final bool movingForward =
-          terminalIndex >= 0 ? terminalIndex > curIndex : p.isUpDirection;
+      // Shared junctions do not make a branch train a main-loop train.
+      if (terminalIndex < 0 &&
+          SeoulSubway.all.any(
+            (other) =>
+                other.apiLineName == line.apiLineName &&
+                other.id != line.id &&
+                other.stations.contains(p.terminalStationName),
+          )) {
+        continue;
+      }
+      // The API documents 0 as inbound on loop lines. A terminal station
+      // cannot establish direction on a loop (including across its boundary).
+      final bool movingForward = line.isLoop
+          ? p.isUpDirection
+          : terminalIndex >= 0 && terminalIndex != curIndex
+          ? terminalIndex > curIndex
+          : !p.isUpDirection;
 
       out.add(
         LiveTrainCandidate(
@@ -85,7 +103,8 @@ class TrainTracking {
   ) {
     if (!p.isDeparted) return '${p.currentStationName} ${p.statusLabel}';
 
-    final int nextIndex = curIndex + (movingForward ? 1 : -1);
+    int nextIndex = curIndex + (movingForward ? 1 : -1);
+    if (line.isLoop) nextIndex %= line.stations.length;
     if (nextIndex < 0 || nextIndex >= line.stations.length) {
       return '${p.currentStationName} ${p.statusLabel}';
     }

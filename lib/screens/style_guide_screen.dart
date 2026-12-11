@@ -71,8 +71,16 @@ class StyleGuideScreen extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 _Swatch(name: 'brand', hint: '주요 버튼 · 강조', color: t.brand),
-                _Swatch(name: 'brandStrong', hint: '아이콘 · 링크', color: t.brandStrong),
-                _Swatch(name: 'brandDeep', hint: '알림 화면 바탕', color: t.brandDeep),
+                _Swatch(
+                  name: 'brandStrong',
+                  hint: '아이콘 · 링크',
+                  color: t.brandStrong,
+                ),
+                _Swatch(
+                  name: 'brandDeep',
+                  hint: '알림 화면 바탕',
+                  color: t.brandDeep,
+                ),
                 _Swatch(name: 'brandSoft', hint: '배지 바탕', color: t.brandSoft),
                 _Swatch(name: 'bg', hint: '화면 배경', color: t.bg),
                 _Swatch(name: 'surface', hint: '카드 면', color: t.surface),
@@ -90,15 +98,51 @@ class StyleGuideScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                _TypeRow(name: 'hero · 34 / 800', style: AppType.hero, sample: '5분 · 2정거장'),
-                _TypeRow(name: 'display · 30 / 800', style: AppType.display, sample: '내릴까요?'),
-                _TypeRow(name: 'stationLg · 26 / 800', style: AppType.stationLg, sample: '사당'),
-                _TypeRow(name: 'stationMd · 20 / 700', style: AppType.stationMd, sample: '서초'),
-                _TypeRow(name: 'button · 17 / 800', style: AppType.button, sample: '알림 켜기'),
-                _TypeRow(name: 'body · 16 / 500', style: AppType.body, sample: '내가 탄 열차부터 찾아볼게요.'),
-                _TypeRow(name: 'sectionLabel · 15 / 700', style: AppType.sectionLabel, sample: '이용 노선'),
-                _TypeRow(name: 'caption · 13.5 / 500', style: AppType.caption, sample: '5초 전 갱신 · 열차 A'),
-                _TypeRow(name: 'chip · 13 / 700', style: AppType.chip, sample: '알림 켜짐'),
+                _TypeRow(
+                  name: 'hero · 34 / 800',
+                  style: AppType.hero,
+                  sample: '5분 · 2정거장',
+                ),
+                _TypeRow(
+                  name: 'display · 30 / 800',
+                  style: AppType.display,
+                  sample: '내릴까요?',
+                ),
+                _TypeRow(
+                  name: 'stationLg · 26 / 800',
+                  style: AppType.stationLg,
+                  sample: '사당',
+                ),
+                _TypeRow(
+                  name: 'stationMd · 20 / 700',
+                  style: AppType.stationMd,
+                  sample: '서초',
+                ),
+                _TypeRow(
+                  name: 'button · 17 / 800',
+                  style: AppType.button,
+                  sample: '알림 켜기',
+                ),
+                _TypeRow(
+                  name: 'body · 16 / 500',
+                  style: AppType.body,
+                  sample: '내가 탄 열차부터 찾아볼게요.',
+                ),
+                _TypeRow(
+                  name: 'sectionLabel · 15 / 700',
+                  style: AppType.sectionLabel,
+                  sample: '이용 노선',
+                ),
+                _TypeRow(
+                  name: 'caption · 13.5 / 500',
+                  style: AppType.caption,
+                  sample: '5초 전 갱신 · 열차 A',
+                ),
+                _TypeRow(
+                  name: 'chip · 13 / 700',
+                  style: AppType.chip,
+                  sample: '알림 켜짐',
+                ),
               ],
             ),
           ),
@@ -216,7 +260,10 @@ class _Swatch extends StatelessWidget {
               children: <Widget>[
                 Text(
                   name,
-                  style: AppType.bodyStrong.copyWith(color: t.ink, fontSize: 15),
+                  style: AppType.bodyStrong.copyWith(
+                    color: t.ink,
+                    fontSize: 15,
+                  ),
                 ),
                 Text(hint, style: AppType.caption.copyWith(color: t.inkSub)),
               ],

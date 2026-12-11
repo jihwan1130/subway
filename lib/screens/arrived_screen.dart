@@ -85,14 +85,8 @@ class ArrivedScreen extends StatelessWidget {
                   label: '하차',
                   value: '${trip.destinationName} · ${trip.destinationEta}',
                 ),
-                _SummaryRow(
-                  label: '이동',
-                  value: '${trip.destOffset}정거장',
-                ),
-                _SummaryRow(
-                  label: '알림',
-                  value: '한 정거장 전 · 도착 1분 전',
-                ),
+                _SummaryRow(label: '이동', value: '${trip.destOffset}정거장'),
+                _SummaryRow(label: '알림', value: '한 정거장 전 · 도착 1분 전'),
               ],
             ),
           ),
@@ -113,9 +107,7 @@ class ArrivedScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.s16),
-          const DemoNote(
-            text: '예시 기록입니다. 실제 탑승 이력이 저장되지는 않습니다.',
-          ),
+          const DemoNote(text: '예시 기록입니다. 실제 탑승 이력이 저장되지는 않습니다.'),
         ],
       ),
       bottom: Column(
@@ -127,7 +119,8 @@ class ArrivedScreen extends StatelessWidget {
               trip.reset();
               Navigator.of(context).pushNamedAndRemoveUntil(
                 AppRoutes.trainCheck,
-                (Route<dynamic> route) => route.settings.name == AppRoutes.splash,
+                (Route<dynamic> route) =>
+                    route.settings.name == AppRoutes.splash,
               );
             },
           ),

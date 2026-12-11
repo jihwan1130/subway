@@ -110,11 +110,7 @@ class PermissionScreen extends StatelessWidget {
 }
 
 class _Bullet extends StatelessWidget {
-  const _Bullet({
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
+  const _Bullet({required this.icon, required this.title, required this.body});
 
   final IconData icon;
   final String title;
@@ -135,7 +131,11 @@ class _Bullet extends StatelessWidget {
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: t.border, width: t.borderWidth),
           ),
-          child: Icon(icon, size: 20, color: t.isWire ? t.inkSub : t.brandStrong),
+          child: Icon(
+            icon,
+            size: 20,
+            color: t.isWire ? t.inkSub : t.brandStrong,
+          ),
         ),
         const SizedBox(width: AppTokens.s12),
         Expanded(

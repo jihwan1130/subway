@@ -121,7 +121,8 @@ class _StopRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = AppTokens.of(context);
-    final bool active = state == StopState.current ||
+    final bool active =
+        state == StopState.current ||
         state == StopState.destination ||
         state == StopState.done;
 
@@ -168,13 +169,16 @@ class _StopRow extends StatelessWidget {
                   child: Text(
                     stop.name,
                     overflow: TextOverflow.ellipsis,
-                    style: (state == StopState.destination ||
-                                state == StopState.done
-                            ? AppType.stationLg
-                            : AppType.stationMd)
-                        .copyWith(
-                      color: state == StopState.passed ? t.inkMuted : t.ink,
-                    ),
+                    style:
+                        (state == StopState.destination ||
+                                    state == StopState.done
+                                ? AppType.stationLg
+                                : AppType.stationMd)
+                            .copyWith(
+                              color: state == StopState.passed
+                                  ? t.inkMuted
+                                  : t.ink,
+                            ),
                   ),
                 ),
                 const SizedBox(width: AppTokens.s8),
@@ -201,8 +205,8 @@ class _StopRow extends StatelessWidget {
               stop.isBoarding
                   ? '탑승'
                   : state == StopState.current
-                      ? '정차'
-                      : stop.eta,
+                  ? '정차'
+                  : stop.eta,
               style: AppType.caption.copyWith(
                 color: active ? t.inkSub : t.inkMuted,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500,

@@ -54,63 +54,26 @@ class _SplashScreenState extends State<SplashScreen>
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const SizedBox(height: AppTokens.s32),
+          const SizedBox(height: 72),
           Center(
-            child: Container(
-              width: 196,
-              height: 196,
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(44),
-                border: Border.all(color: t.border, width: t.borderWidth),
-                boxShadow: t.isWire
-                    ? null
-                    : <BoxShadow>[
-                        BoxShadow(
-                          color: t.shadow,
-                          blurRadius: 28,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-              ),
-              padding: const EdgeInsets.all(AppTokens.s12),
-              child: ColorFiltered(
-                colorFilter: t.isWire
-                    ? const ColorFilter.matrix(<double>[
-                        0.2126, 0.7152, 0.0722, 0, 0, //
-                        0.2126, 0.7152, 0.0722, 0, 0, //
-                        0.2126, 0.7152, 0.0722, 0, 0, //
-                        0, 0, 0, 1, 0,
-                      ])
-                    : const ColorFilter.mode(
-                        Colors.transparent,
-                        BlendMode.dst,
-                      ),
-                child: Image.asset(
-                  'assets/subway.png',
-                  fit: BoxFit.contain,
-                  semanticLabel: '도착했어 로고',
-                ),
+            child: ColorFiltered(
+              colorFilter: t.isWire
+                  ? const ColorFilter.matrix(<double>[
+                      0.2126, 0.7152, 0.0722, 0, 0, //
+                      0.2126, 0.7152, 0.0722, 0, 0, //
+                      0.2126, 0.7152, 0.0722, 0, 0, //
+                      0, 0, 0, 1, 0,
+                    ])
+                  : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+              child: Image.asset(
+                'assets/logo_transparent.png',
+                height: 220,
+                fit: BoxFit.contain,
+                semanticLabel: '도착했어 로고',
               ),
             ),
           ),
-          const SizedBox(height: AppTokens.s32),
-          Text(
-            '도착했어',
-            textAlign: TextAlign.center,
-            style: AppType.hero.copyWith(color: t.ink),
-          ),
-          const SizedBox(height: AppTokens.s12),
-          Text(
-            '좋아하는 걸 보는 사이,\n내릴 역은 우리가 챙길게.',
-            textAlign: TextAlign.center,
-            style: AppType.body.copyWith(
-              color: t.isWire ? t.inkSub : t.inkOnTint,
-              fontWeight: FontWeight.w700,
-              fontSize: 17,
-            ),
-          ),
-          const SizedBox(height: AppTokens.s32),
+          const SizedBox(height: 44),
           Center(
             child: SizedBox(
               width: 180,

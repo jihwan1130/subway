@@ -31,7 +31,8 @@ class _LiveArrivalCardState extends State<LiveArrivalCard> {
   @override
   void didUpdateWidget(LiveArrivalCard old) {
     super.didUpdateWidget(old);
-    if (SeoulRealtimeService.hasArrivalKey && old.stationName != widget.stationName) {
+    if (SeoulRealtimeService.hasArrivalKey &&
+        old.stationName != widget.stationName) {
       _load();
     }
   }
@@ -74,54 +75,64 @@ class _LiveArrivalCardState extends State<LiveArrivalCard> {
           const SizedBox(height: AppTokens.s12),
           FutureBuilder<List<RealtimeArrival>>(
             future: _future,
-            builder: (BuildContext context, AsyncSnapshot<List<RealtimeArrival>> snap) {
-              if (snap.connectionState == ConnectionState.waiting) {
-                return Text(
-                  '불러오는 중...',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              if (snap.hasError) {
-                return Text(
-                  '${snap.error}',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              final List<RealtimeArrival> arrivals = snap.data ?? const <RealtimeArrival>[];
-              if (arrivals.isEmpty) {
-                return Text(
-                  '지금은 도착 예정 열차가 없어요',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final RealtimeArrival a in arrivals.take(3)) ...<Widget>[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              '${a.destinationName}행',
-                              style: AppType.body.copyWith(color: t.inkSub, fontSize: 14),
-                            ),
+            builder:
+                (
+                  BuildContext context,
+                  AsyncSnapshot<List<RealtimeArrival>> snap,
+                ) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return Text(
+                      '불러오는 중...',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  if (snap.hasError) {
+                    return Text(
+                      '${snap.error}',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  final List<RealtimeArrival> arrivals =
+                      snap.data ?? const <RealtimeArrival>[];
+                  if (arrivals.isEmpty) {
+                    return Text(
+                      '지금은 도착 예정 열차가 없어요',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      for (final RealtimeArrival a in arrivals.take(
+                        3,
+                      )) ...<Widget>[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  '${a.destinationName}행',
+                                  style: AppType.body.copyWith(
+                                    color: t.inkSub,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                a.displayMessage,
+                                style: AppType.bodyStrong.copyWith(
+                                  color: t.brandStrong,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            a.displayMessage,
-                            style: AppType.bodyStrong.copyWith(
-                              color: t.brandStrong,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
+                        ),
+                      ],
+                    ],
+                  );
+                },
           ),
         ],
       ),
@@ -154,7 +165,8 @@ class _LivePositionCardState extends State<LivePositionCard> {
   @override
   void didUpdateWidget(LivePositionCard old) {
     super.didUpdateWidget(old);
-    if (SeoulRealtimeService.hasPositionKey && old.apiLineName != widget.apiLineName) {
+    if (SeoulRealtimeService.hasPositionKey &&
+        old.apiLineName != widget.apiLineName) {
       _load();
     }
   }
@@ -197,54 +209,64 @@ class _LivePositionCardState extends State<LivePositionCard> {
           const SizedBox(height: AppTokens.s12),
           FutureBuilder<List<RealtimePosition>>(
             future: _future,
-            builder: (BuildContext context, AsyncSnapshot<List<RealtimePosition>> snap) {
-              if (snap.connectionState == ConnectionState.waiting) {
-                return Text(
-                  '불러오는 중...',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              if (snap.hasError) {
-                return Text(
-                  '${snap.error}',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              final List<RealtimePosition> trains = snap.data ?? const <RealtimePosition>[];
-              if (trains.isEmpty) {
-                return Text(
-                  '지금은 운행 중인 열차 정보가 없어요',
-                  style: AppType.caption.copyWith(color: t.inkMuted),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final RealtimePosition p in trains.take(3)) ...<Widget>[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              '${p.currentStationName} · ${p.isUpDirection ? '상행' : '하행'}',
-                              style: AppType.body.copyWith(color: t.inkSub, fontSize: 14),
-                            ),
+            builder:
+                (
+                  BuildContext context,
+                  AsyncSnapshot<List<RealtimePosition>> snap,
+                ) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return Text(
+                      '불러오는 중...',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  if (snap.hasError) {
+                    return Text(
+                      '${snap.error}',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  final List<RealtimePosition> trains =
+                      snap.data ?? const <RealtimePosition>[];
+                  if (trains.isEmpty) {
+                    return Text(
+                      '지금은 운행 중인 열차 정보가 없어요',
+                      style: AppType.caption.copyWith(color: t.inkMuted),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      for (final RealtimePosition p in trains.take(
+                        3,
+                      )) ...<Widget>[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  '${p.currentStationName} · ${p.isUpDirection ? '상행' : '하행'}',
+                                  style: AppType.body.copyWith(
+                                    color: t.inkSub,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                p.statusLabel,
+                                style: AppType.bodyStrong.copyWith(
+                                  color: t.brandStrong,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            p.statusLabel,
-                            style: AppType.bodyStrong.copyWith(
-                              color: t.brandStrong,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
+                        ),
+                      ],
+                    ],
+                  );
+                },
           ),
         ],
       ),
