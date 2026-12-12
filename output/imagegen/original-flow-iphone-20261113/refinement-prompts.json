@@ -1,0 +1,22 @@
+[
+  {
+    "id": "03",
+    "change": "Correct only the accidentally erased/translucent blotch in the blank dimmed area above the bottom sheet. Fill the entire interior display with fully opaque original off-white plus dark dim overlay. It must be a perfectly clean blank dimmed area, no ghost button, patch, shadow, icon or object. Preserve all headings, selector card, sheet text, rows, bezel and status icons unchanged.",
+    "path": "C:\\Users\\jihwa\\.codex\\generated_images\\01a1cb7b-2d7a-7832-9d37-c07b458f1d54\\exec-1e502f3f-e2d5-4579-a1da-07e2cbc5cfcf.png"
+  },
+  {
+    "id": "07",
+    "change": "Correct only the accidentally erased/translucent blotch in the large blank display area below the route card and above the bottom dock. This area must be fully OPAQUE clean off-white exactly matching the surrounding screen. No patch, shadow, oval or object. Preserve every other element including all Korean notification text and route rows unchanged.",
+    "path": "C:\\Users\\jihwa\\.codex\\generated_images\\01a1cb7b-2d7a-7832-9d37-c07b458f1d54\\exec-e75bbaf7-aa74-4532-b0e0-f68e367cbf12.png"
+  },
+  {
+    "id": "08",
+    "change": "Remove ONLY the small duplicate top-left '9:41' from the status bar, fill its area with matching deep green. Keep the large main '18:47' time unchanged. Preserve two notification cards, exact Korean text, app icons, green gradient, entire phone hardware, white top-right status icons and home indicator exactly. Do not replace 9:41 with any other text. No extra small time on a lock screen.",
+    "path": "C:\\Users\\jihwa\\.codex\\generated_images\\01a1cb7b-2d7a-7832-9d37-c07b458f1d54\\exec-674dc6bf-3f9d-4f90-95a3-1db9e0409fb0.png"
+  },
+  {
+    "id": "10",
+    "change": "Correct ONLY the accidentally erased/translucent hole/blotch in the EMPTY CENTER of the loop map. Fill the whole loop interior with fully OPAQUE perfectly clean off-white matching the surrounding screen, with no gray gradient, blotch, shadow, object, icon or decoration. Preserve every existing station name, line geometry, dots, title, header display, legend, bottom navigation and phone hardware unchanged. Very important: NO TRANSPARENCY ANYWHERE INSIDE THE PHONE, transparent alpha is allowed ONLY outside the physical bezel.",
+    "path": "C:\\Users\\jihwa\\.codex\\generated_images\\01a1cb7b-2d7a-7832-9d37-c07b458f1d54\\exec-799b8ff8-2b51-4a71-8180-3cc9c3501954.png"
+  }
+]

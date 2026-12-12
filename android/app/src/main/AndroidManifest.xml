@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- 앱이 종료돼도 예상 도착 시각에 하차 알람을 울린다 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- 근처 역 찾기에만 쓴다 (앱을 쓰는 동안만) -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -41,6 +43,10 @@
             android:exported="false"
             android:stopWithTask="true"
             android:foregroundServiceType="dataSync"/>
+        <!-- 맡겨 둔 하차 알람이 울릴 때 OS 가 부른다 (lib/data/reserved_alarm.dart) -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

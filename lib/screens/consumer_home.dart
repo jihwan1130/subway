@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +15,7 @@ import '../data/journey_clock.dart';
 import '../data/journey_notifications.dart';
 import '../data/line_option.dart';
 import '../data/nearby_stations.dart';
+import '../data/reserved_alarm.dart';
 import '../data/route_planner.dart';
 import '../data/seoul_realtime_service.dart';
 import '../data/seoul_subway.dart';
@@ -63,6 +65,7 @@ class _ConsumerHomeState extends State<ConsumerHome>
   late AppPreferences _preferences;
   bool _preferencesBound = false;
   final _notifications = JourneyNotifications();
+  final _reserved = ReservedAlarms();
   TripState? _trip;
   Timer? _poll;
   _SetupStep _step = _SetupStep.entry;
@@ -100,6 +103,10 @@ class _ConsumerHomeState extends State<ConsumerHome>
   bool _active = false;
   bool _oneStopSent = false;
   bool _arrivalSent = false;
+
+  /// 앱을 나가 있는 동안 OS 가 이미 울린 예약 알람
+  Set<ReservedKind> _heard = const <ReservedKind>{};
+  bool _paused = false;
   DateTime? _confirmedAt;
 
   DateTime? _lastUpdated;
@@ -107,6 +114,9 @@ class _ConsumerHomeState extends State<ConsumerHome>
   /// 마지막으로 확인한 열차 위치 (실시간이 아니면 탄 때나 직접 고친 때).
   /// 남은 시간과 다음 조회 시각을 여기서부터 잰다.
   (int step, TrainPhase phase, DateTime at)? _fix;
+
+  /// [_fix] 의 위치를 앱이 처음 받은 때. 서버 정보가 멈췄는지 볼 때 쓴다.
+  DateTime? _fixSeen;
   DateTime? _nextFetch;
   final _minutes = SteadyMinutes();
   DateTime? _arriveAt;
@@ -155,6 +165,8 @@ class _ConsumerHomeState extends State<ConsumerHome>
 
   Future<void> _initializeNotifications() async {
     await _notifications.initialize();
+    await _reserved.refreshExact();
+    if (!_active) await _reserved.restore(journeyNow());
     if (mounted) setState(() {});
   }
 
@@ -165,14 +177,27 @@ class _ConsumerHomeState extends State<ConsumerHome>
       unawaited(Alarm.stop()); // 앱으로 돌아왔으면 깬 것이다
       _nextFetch = null; // 돌아오면 바로 확인한다
       if (_active) {
+        _noteHeard();
         _tripChanged();
         unawaited(_tick());
       }
+    } else if (state == AppLifecycleState.hidden && !_paused) {
+      // 아이폰은 곧 앱을 멈추므로 나가기 직전에 가장 정확한 시각으로 맡긴다.
+      _syncReserved();
     }
+    // 돌아올 때도 hidden 을 거치므로 나가는 길인지 구별한다.
+    _paused =
+        state == AppLifecycleState.paused ||
+        (_paused && state == AppLifecycleState.hidden);
   }
+
+  /// 앱이 살아 있으면 맡긴 시각은 늘 앞에 있다. 지났다면 앱이 멈춘 사이 OS 가 이미
+  /// 울린 것이므로, 지금 위치를 확인할 때까지 같은 알람을 또 울리지 않는다.
+  void _noteHeard() => _heard = _heard.union(_reserved.firedBy(journeyNow()));
 
   Future<void> _refreshPermissions() async {
     await _notifications.refreshPermission();
+    await _reserved.refreshExact();
     if (mounted) setState(() {});
   }
 
@@ -207,6 +232,7 @@ class _ConsumerHomeState extends State<ConsumerHome>
     } else {
       _oneStopSent = true;
     }
+    _syncReserved(); // 앱이 직접 알리므로 맡겨 둔 같은 알람은 거둔다
     final banner = journeyAlertTitle(
       trip.destinationName,
       arrived: arrived,
@@ -215,7 +241,10 @@ class _ConsumerHomeState extends State<ConsumerHome>
     );
     // 기기 알림은 바로 보낸다. 다른 앱을 보는 중에는 화면을 그리지 않으므로
     // 다음 프레임을 기다리면 앱으로 돌아올 때까지 알림이 나가지 않는다.
-    unawaited(_ring(arrived: arrived, stopsLeft: stopsLeft));
+    final kind = arrived ? ReservedKind.arrival : ReservedKind.early;
+    if (!_heard.contains(kind)) {
+      unawaited(_ring(arrived: arrived, stopsLeft: stopsLeft));
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _active) setState(() => _banner = banner);
     });
@@ -290,6 +319,7 @@ class _ConsumerHomeState extends State<ConsumerHome>
     final trip = _trip!;
     if (!_active || !_preferences.alerts) {
       unawaited(_notifications.stopOngoing());
+      unawaited(_reserved.cancel());
       return;
     }
     unawaited(
@@ -303,6 +333,65 @@ class _ConsumerHomeState extends State<ConsumerHome>
         '${trip.whereLabel} · ${_lostReason == null ? '하차 알림 켜짐' : '시간 기준으로 안내 중'}',
       ),
     );
+  }
+
+  /// 앱이 멈추거나 꺼져도 울리도록 예상 시각의 알람을 OS 에 맡긴다.
+  ///
+  /// 앱이 살아 있으면 열차가 늦는 만큼 시각이 계속 뒤로 밀리고, 실제로 도착하면
+  /// 앱이 알리면서 거둔다. 그래서 맡긴 알람은 앱이 없을 때만 울린다.
+  void _syncReserved() {
+    final trip = _trip!;
+    final clock = _clock;
+    if (!_active || !_backgroundReady || trip.arrived || clock == null) {
+      unawaited(_reserved.cancel());
+      return;
+    }
+    final now = journeyNow();
+    // 앱이 스스로 알릴 수 있는 동안에는 겹치지 않게 조금 늦춰 맡긴다.
+    // 아이폰에서 나가 있을 때는 이 알람이 전부라 늦추지 않는다.
+    final alone = defaultTargetPlatform == TargetPlatform.iOS && _inBackground;
+    final grace = Duration(seconds: alone ? 0 : 20);
+    final soonest = now.add(const Duration(seconds: 3)); // 지난 시각은 못 맡긴다
+    DateTime at(int step) {
+      final due = clock.expectedAt(step, now, live: _live).add(grace);
+      return due.isAfter(soonest) ? due : soonest;
+    }
+
+    final station = stationLabel(trip.destinationName);
+    final transferTo = _transferTo;
+    final early = trip.destOffset - _preferences.alertStops;
+    unawaited(
+      _reserved.place(
+        <ReservedAlert>[
+          if (!_oneStopSent && early > trip.progress)
+            ReservedAlert(
+              ReservedKind.early,
+              at(early),
+              _preferences.alertStops > 1
+                  ? '$station까지 약 ${_preferences.alertStops}정거장 남았어요'
+                  : transferTo == null
+                  ? '곧 $station이에요. 내릴 준비하세요'
+                  : '곧 $station이에요. $transferTo 갈아탈 준비하세요',
+            ),
+          ReservedAlert(
+            ReservedKind.arrival,
+            at(trip.destOffset),
+            transferTo == null
+                ? '$station에 도착할 시간이에요. 내리세요'
+                : '$station에 도착할 시간이에요. $transferTo 갈아타세요',
+          ),
+        ],
+        _preferences,
+        station: station,
+      ),
+    );
+  }
+
+  Future<void> _allowExact() async {
+    await _reserved.requestExact();
+    if (!mounted) return;
+    setState(() {});
+    _syncReserved();
   }
 
   @override
@@ -834,6 +923,7 @@ class _ConsumerHomeState extends State<ConsumerHome>
     }
     if (!mounted) return;
     // 갈아탄 뒤의 구간은 이미 남긴 경로의 일부다.
+    if (_reserved.leftover != null) unawaited(_reserved.cancel(force: true));
     if (_legIndex == 0) unawaited(_preferences.addRecentRoute(_routeOf(_legs)));
     setState(() {
       _starting = false;
@@ -841,6 +931,7 @@ class _ConsumerHomeState extends State<ConsumerHome>
       _banner = null;
       _oneStopSent = false;
       _arrivalSent = false;
+      _heard = const <ReservedKind>{};
       _lastUpdated = _trip!.isTrackingLiveTrain ? journeyNow() : null;
     });
     // 미리 '탑승했어요' 를 눌렀으면 열차는 아직 오는 중이다. 실제 위치를 받기 전까지
@@ -849,6 +940,7 @@ class _ConsumerHomeState extends State<ConsumerHome>
     _fix = eta > 20 && _trip!.progress == 0
         ? (0, TrainPhase.entering, journeyNow().add(Duration(seconds: eta)))
         : (_trip!.progress, TrainPhase.stopped, journeyNow());
+    _fixSeen = journeyNow();
     _nextFetch = null;
     _lostReason = null;
     _misses = 0;
@@ -891,12 +983,16 @@ class _ConsumerHomeState extends State<ConsumerHome>
   }
 
   Future<void> _tick() async {
+    _noteHeard();
     final due = _nextFetch;
     if (_trip!.isTrackingLiveTrain &&
         (due == null || !journeyNow().isBefore(due))) {
       await _refreshPosition();
     }
-    if (mounted && _active) _updateClock();
+    if (!mounted || !_active) return;
+    _updateClock();
+    if (!_syncing) _heard = const <ReservedKind>{};
+    _syncReserved();
   }
 
   /// 마지막으로 확인한 위치에서 지금까지 흐른 시간으로 남은 시간을 다시 센다.
@@ -989,8 +1085,22 @@ class _ConsumerHomeState extends State<ConsumerHome>
       at = now.subtract(const Duration(minutes: 5));
     }
     final old = _fix;
+    final moved = old == null || old.$1 != step || old.$2 != phase;
+    if (moved) _fixSeen = now;
+    // 응답은 오는데 위치가 그대로면, 하염없이 기다리다 하차 알림을 놓치지 않게
+    // 시간 기준으로 넘어간다. 위치가 다시 바뀌면 돌아온다.
+    if (!moved && _clock!.isStuck(now, _fixSeen ?? now)) {
+      const reason = '열차 위치가 멈춰 있어요';
+      _misses = 0;
+      _nextFetch = now.add(const Duration(seconds: 20));
+      if (_lostReason == reason) return;
+      setState(() => _lostReason = reason);
+      _message('$reason. 지금부터 시간 기준으로 알려드릴게요');
+      _syncOngoing();
+      return;
+    }
     // 같은 역·같은 상태면 처음 확인한 시각을 그대로 둔다.
-    if (resumed || old == null || old.$1 != step || old.$2 != phase) {
+    if (resumed || moved) {
       _fix = (step, phase, at);
     }
     if (resumed) {
@@ -1350,6 +1460,22 @@ class _ConsumerHomeState extends State<ConsumerHome>
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          if (_reserved.leftover case final left?) ...<Widget>[
+            WarningBar(
+              key: const Key('leftover-alarm'),
+              icon: Icons.alarm,
+              text:
+                  '${left.station} 하차 알람이 '
+                  '${left.at.hour.toString().padLeft(2, '0')}:'
+                  '${left.at.minute.toString().padLeft(2, '0')}에 울려요',
+              action: '끄기',
+              onTap: () {
+                unawaited(_reserved.cancel(force: true));
+                setState(() {});
+              },
+            ),
+            const SizedBox(height: AppTokens.s20),
+          ],
           // 큰 글자는 왼쪽 여백이 있어 보여서 2 당기고, 설명은 5 들여쓴다.
           Transform.translate(
             offset: const Offset(-2, 0),
@@ -1765,6 +1891,15 @@ class _ConsumerHomeState extends State<ConsumerHome>
               text: '지금은 다른 앱을 보면 하차 알림이 안 와요',
               action: '켜기',
               onTap: _enableBackground,
+            ),
+            const SizedBox(height: AppTokens.s12),
+          ] else if (!_reserved.exact) ...<Widget>[
+            WarningBar(
+              key: const Key('exact-off'),
+              icon: Icons.alarm_off,
+              text: '앱이 종료되면 하차 알람이 늦을 수 있어요',
+              action: '허용',
+              onTap: _allowExact,
             ),
             const SizedBox(height: AppTokens.s12),
           ],
@@ -2270,7 +2405,9 @@ class _AlarmSettingsState extends State<_AlarmSettings> {
               child: AppSwitchRow(
                 key: const Key('alarm-keep'),
                 title: '알람 계속 울리기',
-                subtitle: '사용자가 직접 알람을 해제해야 꺼져요.',
+                subtitle: defaultTargetPlatform == TargetPlatform.iOS
+                    ? '직접 꺼야 멈춰요. iOS 26부터는 앱을 나가 있으면 무음 모드에서도 울려요.'
+                    : '사용자가 직접 알람을 해제해야 꺼져요.',
                 value: prefs.alarmKeep,
                 onChanged: (value) => prefs.setValue('alarmKeep', value),
               ),

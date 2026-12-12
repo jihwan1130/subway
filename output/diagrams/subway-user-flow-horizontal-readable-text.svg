@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="460" viewBox="0 0 1920 460">
+  <title>도착했어 앱 UX/UI 플로우</title>
+  <desc>왼쪽부터 지하철 탑승, 노선과 현재 역 선택, 다음 역 이름으로 방면 선택, 현재 시각과 이동 구간으로 열차 확인, 도착역 입력, 휴대폰 이용, 한 정거장 전 알림, 하차 순서입니다. 열차가 맞지 않으면 방면을 다시 선택합니다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 6 L0 12 Z" fill="#000000" /></marker>
+    <style>
+      text { font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; text-anchor: middle; fill: #111111; }
+      .heading { font-size: 30px; font-weight: 700; }
+      .detail { font-size: 24px; font-weight: 700; fill: #222222; }
+      .example { font-size: 24px; font-weight: 700; fill: #222222; }
+      .box { fill: #f8fcf9; stroke: #000000; stroke-width: 3; }
+      .link { fill: none; stroke: #000000; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <path class="link" d="M164 240 H204" />
+  <path class="link" d="M404 240 H444" />
+  <path class="link" d="M694 240 H734" />
+  <path class="link" d="M964 240 H1004" />
+  <path class="link" d="M1179 240 H1219" />
+  <path class="link" d="M1404 240 H1444" />
+  <path class="link" d="M1684 240 H1724" />
+  <path class="link" d="M849 150 V88 H569 V140" />
+  <text class="detail" x="709" y="70">아니요 · 방면 다시 선택</text>
+  <text x="984" y="221" font-size="22">예</text>
+  <rect x="24" y="195" width="140" height="90" rx="26" fill="#0f6b3b" stroke="#000000" stroke-width="3" />
+  <text x="94" y="231" font-size="29" font-weight="700" fill="#ffffff" style="fill:#ffffff">지하철</text>
+  <text x="94" y="266" font-size="29" font-weight="700" fill="#ffffff" style="fill:#ffffff">탑승</text>
+  <text class="detail" x="94" y="174">시작</text>
+  <rect class="box" x="204" y="180" width="200" height="120" rx="20" />
+  <text class="heading" x="304" y="231">노선·현재 역</text>
+  <text class="heading" x="304" y="269">선택</text>
+  <text class="example" x="304" y="370">2호선 · 신도림</text>
+  <rect x="444" y="140" width="250" height="200" rx="20" fill="#e5f4e9" stroke="#000000" stroke-width="3" />
+  <text class="heading" x="569" y="178">다음 역으로</text>
+  <text class="heading" x="569" y="213">방면 선택</text>
+  <text class="detail" x="569" y="255">신도림 → 문래</text>
+  <text class="detail" x="569" y="287">신도림 → 대림</text>
+  <text class="detail" x="569" y="319">신도림 → 도림천</text>
+  <path d="M849 150 L964 240 L849 330 L734 240 Z" fill="#f8fcf9" stroke="#000000" stroke-width="3" stroke-linejoin="round" />
+  <text class="heading" x="849" y="231">열차가</text>
+  <text class="heading" x="849" y="267">맞나요?</text>
+  <text class="example" x="849" y="370">현재 시각 기준</text>
+  <text class="example" x="849" y="402">신도림 → 문래 이동 중</text>
+  <rect class="box" x="1004" y="180" width="175" height="120" rx="20" />
+  <text class="heading" x="1091.5" y="231">도착역</text>
+  <text class="heading" x="1091.5" y="269">입력</text>
+  <text class="example" x="1091.5" y="370">강남 · 사당</text>
+  <rect class="box" x="1219" y="180" width="185" height="120" rx="20" />
+  <text x="1311.5" y="230" font-size="29" font-weight="700">휴대폰 이용</text>
+  <text x="1311.5" y="269" font-size="22" style="fill:#222222">유튜브·넷플릭스</text>
+  <rect x="1444" y="180" width="240" height="120" rx="20" fill="#dff2e5" stroke="#000000" stroke-width="3" />
+  <text class="heading" x="1564" y="231">한 정거장 전</text>
+  <text class="heading" x="1564" y="269">미리 알림</text>
+  <rect x="1724" y="195" width="150" height="90" rx="26" fill="#0f6b3b" stroke="#000000" stroke-width="3" />
+  <text x="1799" y="251" font-size="32" font-weight="700" style="fill:#ffffff">하차</text>
+  <text class="detail" x="1799" y="174">종료</text>
+</svg>

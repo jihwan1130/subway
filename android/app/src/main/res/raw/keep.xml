@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 이름으로만 찾는 자원이라, 릴리스 빌드가 안 쓰는 것으로 보고 지우지 않게 한다. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/alarm_*,@drawable/ic_stat_train" />

@@ -317,11 +317,13 @@ class WarningBar extends StatelessWidget {
     required this.text,
     required this.action,
     required this.onTap,
+    this.icon = Icons.notifications_off,
   });
 
   final String text;
   final String action;
   final VoidCallback onTap;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +344,7 @@ class WarningBar extends StatelessWidget {
             ),
             child: Row(
               children: <Widget>[
-                Icon(Icons.notifications_off, color: red, size: 22),
+                Icon(icon, color: red, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

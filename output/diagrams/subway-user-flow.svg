@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1560" viewBox="0 0 1200 1560">
+  <title>도착했어 사용자 이용 흐름</title>
+  <desc>지하철 탑승, 노선과 현재 역 선택, 다음 역 기준 방면 선택, 현재 시각과 이동 구간으로 열차 확인, 도착역 입력, 휴대폰 이용, 한 정거장 전 알림, 하차 순서. 열차가 맞지 않으면 방면 선택으로 돌아갑니다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 1 L 8 5 L 0 9" fill="none" stroke="#34483b" stroke-width="2"/></marker>
+    <style>
+      text { font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; fill: #1c3326; text-anchor: middle; }
+      .title { font-size: 34px; font-weight: 700; }
+      .label { font-size: 31px; font-weight: 700; }
+      .body { font-size: 27px; }
+      .small { font-size: 25px; fill: #54655b; }
+      .node { fill: #f3faf5; stroke: #40644d; stroke-width: 2; }
+      .line { fill: none; stroke: #34483b; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="1560" fill="#ffffff"/>
+  <text class="title" x="540" y="60">도착했어 사용자 이용 흐름</text>
+  <circle cx="540" cy="105" r="12" fill="#167346"/>
+  <path class="line" d="M540 117 V145"/>
+  <rect class="node" x="280" y="145" width="520" height="70" rx="22"/>
+  <text class="label" x="540" y="191">지하철 탑승</text>
+  <path class="line" d="M540 215 V265"/>
+  <rect class="node" x="230" y="265" width="620" height="95" rx="12"/>
+  <text class="label" x="540" y="306">노선 · 현재 역 선택</text>
+  <text class="small" x="540" y="341">예: 2호선 · 신도림</text>
+  <path class="line" d="M540 360 V415"/>
+  <rect class="node" x="150" y="415" width="780" height="155" rx="12"/>
+  <text class="label" x="540" y="456">다음 역 이름으로 방면 선택</text>
+  <text class="body" x="540" y="503">신도림 → 문래　 /　 신도림 → 대림</text>
+  <text class="body" x="540" y="544">신도림 → 도림천</text>
+  <path class="line" d="M540 570 V630"/>
+  <path d="M540 630 L850 710 L540 790 L230 710 Z" fill="#edf7f0" stroke="#40644d" stroke-width="2"/>
+  <text x="540" y="688" font-size="24">현재 시각 기준</text>
+  <text x="540" y="723" font-size="25">신도림 → 문래 이동 중</text>
+  <text x="540" y="756" font-size="27" font-weight="700">열차가 맞나요?</text>
+  <path class="line" d="M850 710 H1070 V493 H930"/>
+  <text class="small" x="966" y="693">아니요</text>
+  <path class="line" d="M540 790 V850"/>
+  <text class="small" x="579" y="828">예</text>
+  <rect class="node" x="230" y="850" width="620" height="95" rx="12"/>
+  <text class="label" x="540" y="892">도착역 입력</text>
+  <text class="small" x="540" y="927">예: 강남 · 사당</text>
+  <path class="line" d="M540 945 V1005"/>
+  <rect class="node" x="230" y="1005" width="620" height="95" rx="12"/>
+  <text class="label" x="540" y="1047">휴대폰 자유롭게 이용</text>
+  <text class="small" x="540" y="1082">유튜브 · 넷플릭스 등</text>
+  <path class="line" d="M540 1100 V1160"/>
+  <rect x="230" y="1160" width="620" height="95" rx="12" fill="#dff1e5" stroke="#167346" stroke-width="2.5"/>
+  <text class="label" x="540" y="1203">도착역 한 정거장 전</text>
+  <text class="body" x="540" y="1238">앱에서 미리 알림</text>
+  <path class="line" d="M540 1255 V1315"/>
+  <rect class="node" x="280" y="1315" width="520" height="70" rx="22"/>
+  <text class="label" x="540" y="1361">하차</text>
+  <path class="line" d="M540 1385 V1434"/>
+  <circle cx="540" cy="1450" r="16" fill="none" stroke="#167346" stroke-width="2"/>
+  <circle cx="540" cy="1450" r="10" fill="#167346"/>
+  <text class="small" x="540" y="1500">종료</text>
+</svg>

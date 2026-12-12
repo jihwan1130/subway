@@ -1,0 +1,15 @@
+Tool: built-in image_gen
+
+Use case: precise-object-edit. Deliverable: ONE standalone smartphone image asset with genuine TRANSPARENT OUTSIDE BACKGROUND. IMPORTANT USER CORRECTION: they want the ALIGHTING ALERT UI from reference 2, restyled onto a WHITE SCREEN in the SAME PHONE as reference 1. They do NOT want the route/timeline UI or a full presentation slide.
+Reference image 1 is the edit target: preserve the complete dark-green metal smartphone frame, upright nearly-front-on perspective, rounded silhouette, side buttons, pill camera, and portrait proportions. Replace ONLY its screen content.
+Reference image 2 is supporting content: its phone displays the desired alert message, but has a dark green screen. Recreate THAT ALERT CONTENT in a LIGHT THEME on reference 1's white/pale mint-white screen, matching reference 1's existing app typography, rounded components, and green palette.
+Screen design, generous padding and clear hierarchy:
+- Entire screen background is solid opaque warm white #F7FAF8, including all areas above and below cards. NO dark green screen background anywhere.
+- Near top below camera, small pale mint rounded badge with forest green exact Korean text "하차 알림".
+- Below it smaller muted-green exact text "한 정거장 전이에요".
+- Large bold FOREST GREEN headline in exactly two lines: "다음 역에서" and "내리면 돼요". This is the dominant screen message. The headline sits directly on WHITE background.
+- Below headline a very pale mint rounded destination card with a subtle border. Top row a solid green circle containing white "2", followed by exact dark green text "현재 방배". Thin subtle divider. Below, large bold dark green station name "사당" and a small green pill with white "하차". Bottom small muted gray-green text "남은 1정거장".
+- Near lower screen, full-width rounded Line-2 green button with exact white text "알겠어요".
+- Clean open white spacing underneath, consistent with reference 1.
+Invariants: only ONE phone, preserve reference 1 frame and optical angle, no slide title outside phone, no train mascot, no station timeline, no "5분 · 2정거장" summary screen, no external green background. Fit full phone inside portrait canvas with small transparent margins, never crop the top or bottom. All screen contents remain fully opaque. Outside phone silhouette must be genuine alpha transparency, no dark/green glow or fuzzy halo around phone, no colored backdrop, no checkerboard baked in. Crisp high-resolution asset for overlay onto PowerPoint backgrounds. Korean text must be exact, legible and clean.
+

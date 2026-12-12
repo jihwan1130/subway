@@ -73,24 +73,35 @@ class JourneyClock {
     return here;
   }
 
+  /// [target] 번째 역에 도착할 예상 시각. [live] 면 다음 역에 왔다고 확인되기
+  /// 전까지 뒤로 밀린다.
+  DateTime expectedAt(int target, DateTime now, {required bool live}) {
+    if (target <= step) return now;
+    if (!live) return arrivalAt(target);
+    final soonest = now.add(_min(0.3));
+    final next = arrivalAt(step + 1);
+    var minutes = 0.0;
+    for (var k = step + 1; k < target; k++) {
+      minutes += hop(k);
+    }
+    return (next.isAfter(soonest) ? next : soonest).add(_min(minutes));
+  }
+
+  /// 서버가 같은 위치만 계속 보내서 믿을 수 없는지. [seen] 은 이 위치를 앱이
+  /// 처음 받은 때다. 출발역에서는 열차가 오래 서 있기도 하므로 더 기다린다.
+  bool isStuck(DateTime now, DateTime seen) {
+    if (step < 0 || step >= destination) return false;
+    final limit = Duration(minutes: step == 0 ? 10 : 3);
+    return now.difference(arrivalAt(step + 1)) > limit &&
+        now.difference(seen) > limit;
+  }
+
   /// 내릴 역까지 남은 시간 (분). [live] 면 열차가 다음 역에 왔다고 확인되기 전에는
   /// 그 역을 지난 것으로 치지 않는다. 열차가 늦으면 남은 시간도 줄지 않는다.
   double remaining(DateTime now, {required bool live}) {
     if (step >= destination) return 0;
-    if (!live) {
-      return math.max(
-        0,
-        arrivalAt(destination).difference(now).inMilliseconds / 60000,
-      );
-    }
-    var minutes = math.max(
-      0.3,
-      arrivalAt(step + 1).difference(now).inMilliseconds / 60000,
-    );
-    for (var k = step + 1; k < destination; k++) {
-      minutes += hop(k);
-    }
-    return minutes;
+    final at = expectedAt(destination, now, live: live);
+    return math.max(0, at.difference(now).inMilliseconds / 60000);
   }
 
   /// 지금 역과 다음 역 사이 어디쯤인지 (0 = 역에 있음, 1 = 다음 역).

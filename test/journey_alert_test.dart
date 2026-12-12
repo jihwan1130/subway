@@ -20,7 +20,7 @@ void main() {
     SeoulRealtimeService.enabled = false;
     SharedPreferences.setMockInitialValues(<String, Object>{});
     calls = <MethodCall>[];
-    clock = DateTime(2026, 12, 11, 9);
+    clock = DateTime(2090, 12, 11, 9); // 예약 알람은 실제 시계보다 뒤여야 한다
     journeyNow = () => clock;
   });
   tearDown(() => journeyNow = DateTime.now);

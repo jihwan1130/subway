@@ -58,3 +58,6 @@ app.*.map.json
 .pub-cache/
 .vercel
 .env.local
+
+# 다이어그램 렌더링용 로컬 파이썬 의존성
+output/diagrams/.render-deps/

@@ -50,6 +50,30 @@ void main() {
     expect(c.stepAt(after(9999)), 4);
   });
 
+  test('expected arrival slides only while the train is confirmed live', () {
+    final c = clock(TrainPhase.stopped);
+    expect(c.expectedAt(4, t0, live: true), after(360));
+    expect(c.expectedAt(3, after(60), live: false), after(270));
+    // 늦으면 실시간일 때만 뒤로 밀린다: 다음 역까지 18초 + 남은 세 구간
+    expect(c.expectedAt(4, after(200), live: true), after(200 + 18 + 270));
+    expect(c.expectedAt(4, after(200), live: false), after(360));
+  });
+
+  test('a position that never changes stops being trusted', () {
+    final c = clock(TrainPhase.stopped, step: 1);
+    expect(c.isStuck(after(90 + 170), t0), isFalse);
+    expect(c.isStuck(after(90 + 190), t0), isTrue);
+    // 서버 기록이 낡았어도 앱이 막 받은 위치면 조금 더 지켜본다.
+    expect(c.isStuck(after(280), after(270)), isFalse);
+    // 출발역에서는 오래 서 있을 수 있고, 아직 안 온 열차는 따지지 않는다.
+    expect(clock(TrainPhase.stopped).isStuck(after(400), t0), isFalse);
+    expect(clock(TrainPhase.stopped).isStuck(after(700), t0), isTrue);
+    expect(
+      clock(TrainPhase.stopped, step: -1).isStuck(after(9999), t0),
+      isFalse,
+    );
+  });
+
   test('minutes do not bounce', () {
     final m = SteadyMinutes();
     expect(m.update(5.2), 6);

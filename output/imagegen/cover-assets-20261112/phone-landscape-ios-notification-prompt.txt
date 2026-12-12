@@ -1,0 +1,14 @@
+Tool: built-in image_gen
+Design reference: https://developer.apple.com/design/human-interface-guidelines/notifications
+
+Edit the attached landscape phone image. Change ONLY the notification banner to look like a REAL native iPhone iOS push notification, not a branded advertising banner. Keep the phone, video, controls and transparent background identical.
+
+새 알림은 실제 아이폰의 작고 조용한 시스템 배너입니다. 이전 배너의 굵고 불균일한 한글 글씨를 복사하지 말고, 한글 시스템 고딕체로 정확하게 다시 조판하세요.
+DESIGN: top-centered compact iOS banner, about x=470–1220, y=155–255 on a 1672x941 canvas, width ~750px height ~100px. Corners ~24px. Standard iOS light frosted translucent gray-white material with subtle blurred video underneath, soft restrained shadow, NO green tint, NO green text. It should appear as a native OS overlay on a landscape iPhone. Do not enlarge it to fill the whole screen width.
+Leading icon is a SMALL ~48x48px square iOS app icon with ~11px corner radius; use the original green train app logo from reference 2 fitted inside the square. Do not use a large full-height mascot. Center icon vertically with generous 16px outer margin.
+To its right, two clean left-aligned lines, spaced like native iOS notifications. Title in normal iOS semibold Korean system sans serif (Apple SD Gothic Neo / SF Pro Korean fallback), black #1C1C1E, 24px at 1672 image width, body same natural system type in REGULAR weight 23px, black-gray #3A3A3C. NOT extra-bold, NOT display font, NOT artistic lettering, NOT green, no heavy strokes.
+First line EXACTLY: 다음 역(사당)에서 하차해야해요
+Second line EXACTLY: 현재 역을 확인해주세요.
+Do not repeat or substitute any syllables. In particular write "하차해야해요" correctly, and "확인해주세요." correctly. No app name line, no "도착했어" header, no timestamp, no badges, no other text. Both lines fully visible, regular typography, crisp and even baseline, readable as a real screenshot. This is a native compact TWO-LINE notification. Banner only about 100px tall. Remove the prior larger banner and restore its uncovered area with underlying video.
+Maintain genuine transparent alpha outside phone, complete hardware silhouette. Do not change video or player controls. Final one standalone phone asset, no slide background, no watermark.
+

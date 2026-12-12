@@ -1,0 +1,18 @@
+Tool: built-in image_gen
+
+Use case: productivity-visual. Create ONE polished second-slide DESIGN MOCKUP for an existing Korean student app presentation, widescreen 16:9 full bleed high resolution. Image 1 is the exact clean background ASSET to use: very pale mint-white with a large pale mint looping subway route on the right. Preserve its calm colors and use it as the full canvas. Image 2 is a screenshot of the user's work in progress in Figma Slides, supplied only to understand slide content, typography, and visual continuity. DO NOT reproduce any Figma interface, screenshot edges, dark sidebar, popover or editor chrome.
+Slide purpose: help audience recognize the everyday inconvenience that motivates a subway alighting alert app, before introducing the app solution. Keep it simple, airy and immediately legible.
+Composition: title and all meaningful body text on LEFT ~53%, one understated narrative illustration on RIGHT ~42% nested inside the pale looping route. Maintain generous outer margins ~115px in a 1920x1080 equivalent.
+Exact Korean typography with a Pretendard-like clean sans serif:
+Upper left, a medium bold section heading "일상 속의 사소한 불편함", forest green, ~42px at 1920-wide equivalent.
+Below after generous vertical space, one large bold main statement in exactly two lines:
+"내릴 역이 신경 쓰여,"
+"화면에 집중하기 어려워요"
+Set ~55px at 1920 equivalent, enough width to avoid a third line, deep forest green. This statement is the main reading anchor, not a huge app title.
+Below it, a smaller ~29px muted gray-green supporting explanation in exactly two lines:
+"화면을 보다가 역을 놓치고,"
+"놓칠까 봐 전광판을 계속 확인해요."
+Preserve comfortable line-height and spacing. No extra bullets, no numbered cards, no repeated panels or extra titles.
+Right illustration: one young adult passenger seated on a minimal subway bench, holding a smartphone in one hand while glancing up toward a small overhead next-station display. Muted natural skin tones, cream sweatshirt, dark forest green trousers, clean friendly refined 3D-clay / soft editorial illustration matching the app's glossy green mascot aesthetic, with very restrained detail. A small hanging strap and a fragment of subway window subtly establish transit context. The overhead display uses a clean small green sign reading "이번 역" and below it "방배". A single small thought bubble beside passenger reads exactly "지금 어디지?". The scene should make looking between a phone and a station sign clear at a glance. Keep scene centered near x=1450 y=570 equivalent, visually bounded within the right route loop, no overlapping left text, no full detailed subway interior. Colors green, sage, cream, cool gray, natural skin, soft diffuse lighting, gentle depth. No noisy texture, no bright multicolor elements.
+No app screenshot or phone mockup as main slide artwork, no metrics or research claims, no company logos, no footer, no page number, no decorative standalone connection line bottom-left, no watermark. Entire output is the slide design image, not photographed presentation.
+

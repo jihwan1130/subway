@@ -1,0 +1,29 @@
+@startuml
+title 도착했어 사용자 이용 흐름
+skinparam defaultFontName Malgun Gothic
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #34483B
+skinparam activity {
+  BackgroundColor #F3FAF5
+  BorderColor #40644D
+  FontColor #1C3326
+  DiamondBackgroundColor #EDF7F0
+  DiamondBorderColor #40644D
+  StartColor #167346
+  EndColor #167346
+}
+
+start
+:지하철 탑승;
+:노선 · 현재 역 선택\n예: 2호선 · 신도림;
+repeat
+  :다음 역 이름으로 방면 선택\n신도림 → 문래\n신도림 → 대림\n신도림 → 도림천;
+  :현재 시각 · 이동 구간 확인\n예: 신도림 → 문래 이동 중;
+repeat while (이 열차가 맞나요?) is (아니요) not (예)
+:도착역 입력\n예: 강남 · 사당;
+:휴대폰 자유롭게 이용\n유튜브 · 넷플릭스 등;
+:도착역 한 정거장 전\n앱에서 미리 알림;
+:하차;
+stop
+@enduml
